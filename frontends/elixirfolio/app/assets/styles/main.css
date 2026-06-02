@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@source "../../../app";
+
+/*
+ * ElixirFolio design system. Editorial meets fintech: refined, calm, premium
+ * but approachable. Tokens map directly to section 8 of the brief. Defining
+ * them under @theme makes them available as Tailwind utilities, e.g.
+ * bg-paper, text-ink, border-hairline, bg-sage-soft.
+ */
+@theme {
+    --font-display: "Fraunces", ui-serif, Georgia, serif;
+    --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+    /* Text */
+    --color-ink: #17251b;
+    --color-soft: #5a6b5c;
+    --color-faint: #8a9889;
+
+    /* Surfaces */
+    --color-paper: #f2f1e8;
+    --color-card: #ffffff;
+    --color-card-2: #fbfbf6;
+
+    /* Dark surfaces */
+    --color-forest: #1b2e21;
+    --color-forest-2: #26402e;
+
+    /* Accents */
+    --color-sage: #7c9b75;
+    --color-sage-deep: #557a51;
+    --color-sage-soft: #e7ede2;
+
+    /* Roles */
+    --color-gold: #b3923f;
+    --color-loss: #bb4a38;
+    --color-gain: #4f7d4a;
+
+    /* Hairlines */
+    --color-hairline: #e0e0d4;
+
+    --radius-card: 14px;
+}
+
+:root {
+    color-scheme: light;
+}
+
+body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.1px;
+}
+
+h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+}
+
+/* One restrained page-load reveal: a staggered fade-up on cards. */
+@keyframes ef-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.ef-reveal {
+    animation: ef-fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ef-reveal-1 { animation-delay: 0.04s; }
+.ef-reveal-2 { animation-delay: 0.10s; }
+.ef-reveal-3 { animation-delay: 0.16s; }
+.ef-reveal-4 { animation-delay: 0.22s; }

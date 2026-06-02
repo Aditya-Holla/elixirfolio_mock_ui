@@ -2,3 +2,4 @@ packages:
   - "base"
   - "website"
   - "admin"
+  - "elixirfolio"
