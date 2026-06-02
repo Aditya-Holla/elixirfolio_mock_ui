@@ -1,0 +1,176 @@
+/**
+ * Report Styles
+ * Common CSS classes for PDF reports and report previews
+ */
+
+/* Report Container */
+.report-preview {
+  @apply min-h-screen;
+}
+
+.report-container {
+  @apply max-w-4xl mx-auto;
+}
+
+/* Report Header */
+.report-header {
+  @apply bg-slate-700 text-slate-50 px-8 py-6 rounded-none;
+}
+
+.report-header-title {
+  @apply text-2xl font-bold;
+}
+
+.report-header-subtitle {
+  @apply text-sm text-slate-300 mt-1;
+}
+
+/* Report Sections */
+.report-section {
+  @apply relative;
+}
+
+/* Section Headers - Dark blue header with title and subtitle */
+.section-header {
+  @apply bg-slate-700 text-slate-50 px-8 py-5;
+}
+
+.section-title {
+  @apply text-xl font-bold text-slate-50 m-0;
+}
+
+.section-subtitle {
+  @apply text-sm text-slate-200 mt-1;
+}
+
+/* Section Purpose - Blockquote style matching header colors */
+.section-purpose {
+  @apply border-l-4 border-slate-600 bg-slate-100 pl-4 p-2 text-slate-600 mb-4 rounded;
+}
+
+/* Section Content - Light gray background */
+.section-content {
+  @apply bg-white px-8 py-6 text-slate-600;
+}
+
+/* Section Subheadings - h3 styling within section content */
+.section-subheading {
+  @apply font-semibold text-slate-700 mt-6;
+}
+
+/* Section Subheadings with bottom border - used for major subsections */
+.section-subheading-bordered {
+  @apply font-semibold text-slate-700 text-lg border-b border-slate-300 pb-1;
+}
+
+/* Section List - Consistent list styling within section content */
+.section-list {
+  @apply ml-12 list-disc space-y-1;
+}
+
+/* Report Footer */
+.report-footer {
+  @apply bg-slate-700 text-slate-300 px-8 py-4 text-xs mt-auto;
+}
+
+/* Info Table - Used in report introduction sections */
+.info-table {
+  @apply w-full text-sm rounded-lg overflow-hidden shadow-md;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.info-table tr {
+  @apply border-b border-slate-200;
+}
+
+.info-table tr:last-child {
+  @apply border-b-0;
+}
+
+.info-table tr:last-child .info-label {
+  @apply rounded-bl-lg;
+}
+
+.info-table tr:last-child .info-value {
+  @apply rounded-br-lg;
+}
+
+.info-table tr:first-child .info-label {
+  @apply rounded-tl-lg;
+}
+
+.info-table tr:first-child .info-value {
+  @apply rounded-tr-lg;
+}
+
+.info-table .info-label {
+  @apply bg-slate-100 px-6 py-4 font-medium text-slate-700 w-1/4;
+}
+
+.info-table .info-value {
+  @apply px-6 py-4 text-slate-700 bg-white border-b border-slate-200;
+}
+
+.info-table tr:last-child .info-value {
+  @apply border-b-0;
+}
+
+/* Print-specific styles */
+@media print {
+  .report-preview {
+    @apply bg-white;
+  }
+
+  .report-container {
+    @apply max-w-none shadow-none;
+  }
+
+  .report-section {
+    break-inside: avoid;
+  }
+
+  .section-header {
+    @apply bg-slate-700;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .section-content {
+    @apply px-6 py-4;
+  }
+
+  .report-footer {
+    @apply bg-slate-700;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  hr {
+    @apply border-slate-300;
+  }
+
+  .info-table .info-label {
+    @apply bg-slate-100;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .info-table .info-value {
+    @apply bg-white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .section-purpose {
+    @apply bg-slate-100;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Page settings for PDF */
+/* @page {
+  size: A4;
+  margin: 0;
+} */

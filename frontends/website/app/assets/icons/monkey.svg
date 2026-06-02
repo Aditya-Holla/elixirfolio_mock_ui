@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Left ear -->
+  <circle cx="52" cy="128" r="28"/>
+  <!-- Right ear -->
+  <circle cx="204" cy="128" r="28"/>
+  <!-- Face -->
+  <circle cx="128" cy="124" r="80"/>
+  <!-- Left eye -->
+  <circle cx="104" cy="104" r="8" fill="currentColor" stroke="none"/>
+  <!-- Right eye -->
+  <circle cx="152" cy="104" r="8" fill="currentColor" stroke="none"/>
+  <!-- Muzzle -->
+  <ellipse cx="128" cy="152" rx="32" ry="22"/>
+  <!-- Left nostril -->
+  <circle cx="118" cy="150" r="4" fill="currentColor" stroke="none"/>
+  <!-- Right nostril -->
+  <circle cx="138" cy="150" r="4" fill="currentColor" stroke="none"/>
+</svg>

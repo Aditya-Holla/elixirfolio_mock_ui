@@ -1,0 +1,88 @@
+FROM ubuntu:22.04
+
+LABEL maintainer="Saurabh Kharivale"
+
+ARG WWW_USER
+ARG WWW_USER_ID
+ARG WWW_GROUP_ID
+ARG NODE_VERSION=22
+
+WORKDIR /var/www/html
+
+ENV DEBIAN_FRONTEND noninteractive
+ENV TZ=UTC
+
+RUN echo "Acquire::http::Pipeline-Depth 0;" > /etc/apt/apt.conf.d/99custom && \
+    echo "Acquire::http::No-Cache true;" >> /etc/apt/apt.conf.d/99custom && \
+    echo "Acquire::BrokenProxy    true;" >> /etc/apt/apt.conf.d/99custom
+
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y curl supervisor gosu git wget unzip \
+    && curl -sL https://deb.nodesource.com/setup_$NODE_VERSION.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get -y autoremove \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+COPY ./.bashrc /home/$WWW_USER/.bashrc
+COPY ./.bash_aliases /home/$WWW_USER/.bash_aliases
+COPY ./start-container /usr/local/bin/start-container
+COPY ./supervisord.dev.conf /etc/supervisor/conf.d/supervisord.dev.conf
+COPY ./supervisord.prod.conf /etc/supervisor/conf.d/supervisord.prod.conf
+
+RUN groupadd --force -g $WWW_GROUP_ID $WWW_USER \
+    && useradd -ms /bin/bash --no-user-group -g $WWW_GROUP_ID -u $WWW_USER_ID $WWW_USER \
+    && chown -R $WWW_USER_ID:$WWW_GROUP_ID /home/$WWW_USER \
+    && chmod +x /usr/local/bin/start-container \
+    && sed -i "s/<WWW_USER>/$WWW_USER/g" "/etc/supervisor/conf.d/supervisord.prod.conf"
+
+# Install necessary system dependencies for Puppeteer/Chrome
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libnss3 \
+    libnspr4 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libcups2 \
+    libdrm2 \
+    libxkbcommon0 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxext6 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libpango-1.0-0 \
+    libcairo2 \
+    libasound2 \
+    fontconfig \
+    fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Poppins font from Google Fonts GitHub repository
+RUN mkdir -p /usr/share/fonts/truetype/poppins \
+    && wget -q -O /usr/share/fonts/truetype/poppins/Poppins-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Regular.ttf" \
+    && wget -q -O /usr/share/fonts/truetype/poppins/Poppins-SemiBold.ttf "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-SemiBold.ttf" \
+    && wget -q -O /usr/share/fonts/truetype/poppins/Poppins-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf" \
+    && fc-cache -fv
+
+RUN mkdir -p /tmp/chromium-data && chown -R $WWW_USER_ID:$WWW_GROUP_ID /tmp/chromium-data
+
+RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+    && apt-get update \
+    && apt-get install -y ./google-chrome-stable_current_amd64.deb --no-install-recommends \
+    && rm google-chrome-stable_current_amd64.deb \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV XDG_CONFIG_HOME=/tmp/chromium-data
+ENV XDG_CACHE_HOME=/tmp/chromium-data
+
+USER $WWW_USER
+
+RUN wget -qO- https://get.pnpm.io/install.sh | ENV="$HOME/.bashrc" SHELL="$(which bash)" bash -
+
+USER root
+
+ENTRYPOINT ["start-container"]
+
+EXPOSE 3000

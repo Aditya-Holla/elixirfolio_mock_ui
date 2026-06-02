@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "./report.css";
+
+@source "../../../app";
+
+@theme static {
+    --container-8xl: 120rem;
+    --font-sans: Poppins, sans-serif;
+    --font-ticker: Anton, sans-serif;
+    --font-weight-bold: 600;
+}
+
+:root {
+    --ui-color-primary-500: var(--color-gray-700);
+
+    --ui-container: var(--container-8xl);
+
+    --ui-bg-pattern-opacity: 0.01;
+    --ui-header-height: --spacing(26);
+
+    --ui-nav-height: 56px;
+
+    --ui-sidebar-expanded-width: 300px;
+    --ui-sidebar-collapsed-width: 80px;
+
+    --ui-bg-sidebar: var(--ui-color-neutral-100);
+    --ui-bg-sidebar-elevated: var(--ui-color-neutral-200);
+    --ui-bg-sidebar-accented: var(--ui-color-neutral-100);
+    --ui-bg-sidebar-inverted: var(--color-white);
+}
+
+.dark {
+    --ui-color-primary-400: #41608b;
+    --ui-color-secondary-400: #fcaa1e;
+
+    --ui-bg-sidebar: var(--ui-color-neutral-950);
+    --ui-bg-sidebar-elevated: var(--ui-color-neutral-800);
+    --ui-bg-sidebar-accented: var(--ui-color-neutral-700);
+    --ui-bg-sidebar-inverted: var(--color-white);
+}
+
+@utility container {
+    margin-inline: auto;
+    padding-inline: 2rem;
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--ui-color-neutral-200, currentColor);
+    }
+
+    strong,
+    b {
+        font-weight: 600;
+    }
+}

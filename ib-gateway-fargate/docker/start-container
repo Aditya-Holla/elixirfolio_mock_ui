@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+cp /root/ibc/config-template.ini /root/ibc/config.ini
+sed -i "s/<<AUTO_RESTART_TIME>>/${AUTO_RESTART_TIME}/g" /root/ibc/config.ini
+
+if [ ! -z "$WWWUSER" ]; then
+    usermod -u "$WWWUSER" cluebots
+fi
+
+if [ $# -gt 0 ];then
+    exec gosu "$WWWUSER" "$@"
+else
+    /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.prod.conf
+fi

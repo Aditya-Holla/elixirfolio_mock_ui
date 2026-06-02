@@ -1,0 +1,17 @@
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+npm-debug.log
+yarn-error.log
+.idea
+.vscode
+.DS_Store
+node_modules
+.php_cs.cache
+.phpstorm.meta.php
+_ide_helper.php
+_ide_helper_models.php
+__pycache__
+.php-cs-fixer.cache
+.pnpm-store

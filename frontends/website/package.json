@@ -1,0 +1,39 @@
+{
+  "name": "@mystockdna/website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@iconify-json/emojione-monotone": "^1.2.1",
+    "@iconify-json/simple-icons": "^1.2.75",
+    "@mystockdna/base": "workspace:*",
+    "@nuxtjs/google-fonts": "^3.2.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "chart.js": "^3.9.1",
+    "chartjs-plugin-zoom": "^2.0.0",
+    "gsap": "^3.14.2",
+    "laravel-echo": "^2.2.7",
+    "lodash.isempty": "^4.4.0",
+    "lodash.merge": "^4.6.2",
+    "nuxt": "^4.4.6",
+    "nuxt-gtag": "3.0.2",
+    "ohash": "^0.1.5",
+    "plotly.js-dist-min": "^3.1.0",
+    "pusher-js": "^8.4.0",
+    "uuid": "^9.0.0",
+    "vue": "latest",
+    "vue-chartjs": "^4.1.2",
+    "write-excel-file": "^1.4.25"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0"
+  }
+}

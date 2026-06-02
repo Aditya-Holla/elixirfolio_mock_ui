@@ -1,0 +1,40 @@
+{
+    "name": "@mystockdna/base",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "nuxt build",
+        "dev": "nuxt dev --port 3001",
+        "generate": "nuxt generate",
+        "preview": "nuxt preview",
+        "postinstall": "nuxt prepare",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix"
+    },
+    "dependencies": {
+        "@editorjs/checklist": "^1.6.0",
+        "@editorjs/delimiter": "^1.4.2",
+        "@editorjs/editorjs": "^2.31.5",
+        "@editorjs/header": "^2.8.8",
+        "@editorjs/list": "^2.0.9",
+        "@editorjs/nested-list": "^1.4.3",
+        "@editorjs/quote": "^2.7.6",
+        "@editorjs/simple-image": "^1.6.0",
+        "@editorjs/warning": "^1.4.1",
+        "@iconify-json/eos-icons": "^1.2.4",
+        "@iconify-json/heroicons": "^1.2.3",
+        "@iconify-json/lucide": "^1.2.99",
+        "@nuxt/ui": "^4.7.1",
+        "@pinia/nuxt": "^0.11.3",
+        "@vueuse/components": "^14.2.1",
+        "@vueuse/core": "^14.2.1",
+        "@vueuse/nuxt": "^14.2.1",
+        "motion-v": "^2.2.0",
+        "nuxt": "^4.4.6",
+        "pinia": "^3.0.4",
+        "qs": "^6.15.0",
+        "tailwindcss": "^4.2.2",
+        "vue": "latest",
+        "vue-router": "^5.0.4"
+    }
+}

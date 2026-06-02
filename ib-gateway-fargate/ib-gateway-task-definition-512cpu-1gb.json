@@ -1,0 +1,48 @@
+{
+    "family": "ib-gateway-task",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "512",
+    "memory": "1024",
+    "executionRoleArn": "arn:aws:iam::654654168677:role/ecsTaskExecutionRole",
+    "taskRoleArn": "arn:aws:iam::654654168677:role/ecsTaskRole",
+    "containerDefinitions": [
+        {
+            "name": "ib-gateway",
+            "image": "654654168677.dkr.ecr.us-east-1.amazonaws.com/ib-gateway:latest",
+            "essential": true,
+            "portMappings": [
+                {
+                    "containerPort": 4002,
+                    "protocol": "tcp"
+                }
+            ],
+            "environment": [
+                {
+                    "name": "IDLE_TIMEOUT",
+                    "value": "60"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/ib-gateway",
+                    "awslogs-region": "us-east-1",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            },
+            "healthCheck": {
+                "command": [
+                    "CMD-SHELL",
+                    "pgrep -f python || exit 1"
+                ],
+                "interval": 30,
+                "timeout": 5,
+                "retries": 3,
+                "startPeriod": 60
+            }
+        }
+    ]
+}

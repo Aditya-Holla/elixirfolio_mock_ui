@@ -1,0 +1,16 @@
+# IB Gateway Python Client Dependencies
+
+# WebSocket client for Reverb (replaces pysher)
+websocket-client==1.7.0
+
+# Interactive Brokers API
+ib-insync==0.9.86
+
+# HTTP requests
+requests==2.31.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Logging (already installed via Dockerfile, but listed for completeness)
+coloredlogs==15.0.1
