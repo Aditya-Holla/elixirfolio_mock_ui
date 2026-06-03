@@ -206,10 +206,11 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
               </NuxtLink>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <div
+              <NuxtLink
                 v-for="entry in lineup"
                 :key="entry.ticker"
-                class="rounded-xl border border-hairline p-3"
+                :to="`/asset/${entry.ticker}`"
+                class="block rounded-xl border border-hairline p-3 transition-shadow hover:border-sage/50 hover:shadow-sm"
               >
                 <div class="flex items-center justify-between">
                   <span class="ef-num font-bold text-ink">{{ entry.ticker }}</span>
@@ -233,7 +234,7 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
                 <p class="ef-label mt-1">
                   {{ pct1(entry.weight) }} of team
                 </p>
-              </div>
+              </NuxtLink>
             </div>
           </EfCard>
 
@@ -264,10 +265,11 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
               v-else
               class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
             >
-              <div
+              <NuxtLink
                 v-for="p in bench"
                 :key="p.ticker"
-                class="rounded-lg border border-hairline px-2.5 py-2"
+                :to="`/asset/${p.ticker}`"
+                class="block rounded-lg border border-hairline px-2.5 py-2 transition-shadow hover:border-sage/50 hover:shadow-sm"
               >
                 <span class="ef-num text-sm font-semibold text-ink">{{ p.ticker }}</span>
                 <p
@@ -276,7 +278,7 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
                 >
                   {{ p.cagr >= 0 ? '+' : '' }}{{ pct1(p.cagr) }}
                 </p>
-              </div>
+              </NuxtLink>
             </div>
           </EfCard>
         </div>
