@@ -107,6 +107,14 @@ export const useRosterStore = defineStore('ef-roster', () => {
     if (inPool(ticker) && !team.value.includes(ticker)) team.value = [...team.value, ticker]
   }
 
+  // Draft a candidate and put it straight on the team (used by the Inspo page,
+  // where you add directly).
+  function draftToTeam(ticker: string, name?: string) {
+    const symbol = ticker.toUpperCase()
+    addTicker(symbol, name)
+    if (!team.value.includes(symbol)) team.value = [...team.value, symbol]
+  }
+
   function addAllToTeam() {
     team.value = tickers.value.map(t => t.ticker)
   }
@@ -151,6 +159,7 @@ export const useRosterStore = defineStore('ef-roster', () => {
     removeTicker,
     toggleTeam,
     addToTeam,
+    draftToTeam,
     addAllToTeam,
     clearTeam,
     select,

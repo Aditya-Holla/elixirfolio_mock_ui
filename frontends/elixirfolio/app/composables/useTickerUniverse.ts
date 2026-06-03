@@ -85,5 +85,16 @@ export function useTickerUniverse() {
 
   const clusterFor = (ticker: string): string => lookup(ticker)?.cluster ?? 'A'
 
-  return { search, lookup, nameFor, clusterFor, all: UNIVERSE }
+  // Listing exchange. Illustrative: funds list on NYSE Arca, growth names skew
+  // Nasdaq, the rest NYSE. A real build would carry the true listing exchange.
+  const exchangeFor = (ticker: string): string => {
+    const a = lookup(ticker)
+    if (!a) return 'NYSE'
+    if (a.kind === 'etf' || a.kind === 'bond' || a.kind === 'commodity') return 'NYSE Arca'
+    return a.cluster === 'A' || a.cluster === 'F' ? 'Nasdaq' : 'NYSE'
+  }
+
+  return { search, lookup, nameFor, clusterFor, exchangeFor, all: UNIVERSE }
 }
+
+export const EXCHANGES = ['Nasdaq', 'NYSE', 'NYSE Arca']
