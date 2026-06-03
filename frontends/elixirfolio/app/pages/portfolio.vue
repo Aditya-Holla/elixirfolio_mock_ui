@@ -97,11 +97,11 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
           No team on the floor yet
         </h2>
         <p class="mt-1.5 max-w-sm text-soft">
-          Scout players on the Inspo Board, pick your team on Build, and lock it in.
+          Head to Build your team: scout players, pick who starts, and lock it in.
           Your live roster shows up here.
         </p>
         <UButton
-          to="/inspo"
+          to="/build"
           color="primary"
           size="lg"
           class="mt-5"
@@ -248,7 +248,7 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
                 <span class="ml-1 text-sm font-normal text-faint">{{ bench.length }} watching</span>
               </h2>
               <NuxtLink
-                to="/inspo"
+                to="/build"
                 class="text-sm text-sage-deep hover:text-sage"
               >
                 View all
