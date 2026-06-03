@@ -10,7 +10,6 @@ const inspo = useInspo()
 const search = ref('')
 const filter = ref<{ kind: 'all' | 'theme' | 'status', value: string }>({ kind: 'all', value: '' })
 const sortBy = ref<'recent' | 'mvp' | 'name'>('recent')
-const showAdd = ref(false)
 
 // Build a display card for every drafted candidate.
 const allCards = computed(() => roster.players.map((p, i) => {
@@ -78,8 +77,7 @@ const headingLabel = computed(() => {
 })
 
 const selected = computed(() => roster.selectedPlayer)
-const openCard = (ticker: string) => roster.select(ticker)
-const closeCard = () => roster.select(null)
+const openCard = (ticker: string) => roster.select(roster.selected === ticker ? null : ticker)
 </script>
 
 <template>
@@ -126,7 +124,7 @@ const closeCard = () => roster.select(null)
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)_340px]">
       <!-- Left filter rail -->
       <aside class="space-y-5">
         <div class="flex items-center gap-2 rounded-xl border border-hairline bg-card px-3 py-2">
@@ -183,37 +181,37 @@ const closeCard = () => roster.select(null)
         </div>
       </aside>
 
-      <!-- Center: cards -->
+      <!-- Center: add panel + cards -->
       <div>
+        <!-- Add to your scouting list, inline -->
+        <AddDraftPick />
+        <NuxtLink
+          to="/hall-of-fame"
+          class="mb-5 mt-2 flex items-center gap-1.5 text-sm text-sage-deep hover:text-sage"
+        >
+          <span class="i-lucide-trophy size-4" />
+          Browse the Hall of Fame
+        </NuxtLink>
+
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 class="font-display text-xl font-bold text-ink">
             {{ headingLabel }}
             <span class="ml-1 text-sm font-normal text-faint">{{ filtered.length }} tracked across {{ themeCounts.length }} themes</span>
           </h2>
-          <div class="flex items-center gap-2">
-            <select
-              v-model="sortBy"
-              class="rounded-lg border border-hairline bg-card px-2.5 py-1.5 text-sm text-soft outline-none"
-            >
-              <option value="recent">
-                Sort: Recently added
-              </option>
-              <option value="mvp">
-                Sort: MVP score
-              </option>
-              <option value="name">
-                Sort: Ticker
-              </option>
-            </select>
-            <button
-              type="button"
-              class="flex items-center gap-1.5 rounded-lg bg-sage px-3 py-1.5 text-sm font-medium text-white hover:bg-sage-deep"
-              @click="showAdd = true"
-            >
-              <span class="i-lucide-plus size-4" />
-              Add stock
-            </button>
-          </div>
+          <select
+            v-model="sortBy"
+            class="rounded-lg border border-hairline bg-card px-2.5 py-1.5 text-sm text-soft outline-none"
+          >
+            <option value="recent">
+              Sort: Recently added
+            </option>
+            <option value="mvp">
+              Sort: MVP score
+            </option>
+            <option value="name">
+              Sort: Ticker
+            </option>
+          </select>
         </div>
 
         <div
@@ -221,15 +219,8 @@ const closeCard = () => roster.select(null)
           class="rounded-2xl border border-dashed border-hairline py-16 text-center"
         >
           <p class="text-sm text-soft">
-            {{ roster.hasPlayers ? 'Nothing matches that filter.' : 'Your scouting list is empty. Add a stock from any source to begin.' }}
+            {{ roster.hasPlayers ? 'Nothing matches that filter.' : 'Your scouting list is empty. Add a stock from any source above to begin.' }}
           </p>
-          <button
-            type="button"
-            class="mt-3 rounded-lg bg-sage px-4 py-2 text-sm font-medium text-white hover:bg-sage-deep"
-            @click="showAdd = true"
-          >
-            Add stock
-          </button>
         </div>
 
         <div
@@ -285,6 +276,21 @@ const closeCard = () => roster.select(null)
 
       <!-- Right rail -->
       <aside class="space-y-5">
+        <!-- Player stats, inline, when a card is selected -->
+        <div v-if="selected">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="ef-label">Selected</span>
+            <button
+              type="button"
+              class="text-xs text-soft hover:text-ink"
+              @click="roster.select(null)"
+            >
+              Hide
+            </button>
+          </div>
+          <PlayerAnalysisCard />
+        </div>
+
         <EfCard padded>
           <div class="flex items-center justify-between">
             <h3 class="font-display text-base font-bold text-ink">
@@ -368,58 +374,6 @@ const closeCard = () => roster.select(null)
           </NuxtLink>
         </EfCard>
       </aside>
-    </div>
-
-    <!-- Add stock drawer -->
-    <div
-      v-if="showAdd"
-      class="fixed inset-0 z-50 flex justify-end bg-ink/30"
-      @click.self="showAdd = false"
-    >
-      <div class="h-full w-full max-w-md overflow-y-auto bg-paper p-6 shadow-2xl">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="font-display text-xl font-bold text-ink">
-            Add to your scouting list
-          </h2>
-          <button
-            type="button"
-            class="rounded-lg p-1.5 text-faint hover:bg-card-2 hover:text-ink"
-            @click="showAdd = false"
-          >
-            <span class="i-lucide-x size-5" />
-          </button>
-        </div>
-        <p class="mb-4 text-sm text-soft">
-          Draft from any source: a guru's 13F filing, a strategy ETF, a curated
-          watchlist, or by hand.
-        </p>
-        <AddDraftPick />
-        <NuxtLink
-          to="/hall-of-fame"
-          class="mt-4 flex items-center justify-center gap-1.5 text-sm text-sage-deep hover:text-sage"
-        >
-          <span class="i-lucide-trophy size-4" />
-          Browse the Hall of Fame
-        </NuxtLink>
-      </div>
-    </div>
-
-    <!-- Player stats modal -->
-    <div
-      v-if="selected"
-      class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/30 p-6"
-      @click.self="closeCard"
-    >
-      <div class="w-full max-w-lg">
-        <PlayerAnalysisCard />
-        <button
-          type="button"
-          class="mt-3 w-full rounded-xl border border-hairline bg-card py-2.5 text-sm text-soft hover:bg-card-2"
-          @click="closeCard"
-        >
-          Close
-        </button>
-      </div>
     </div>
   </div>
 </template>
