@@ -41,6 +41,12 @@ const saveProfile = async () => {
         <p class="mt-1 text-sm text-soft">
           The one dial that matters. It sets how hard Darwin manages risk on your
           team. Change it and Darwin re-coaches the team to the new profile.
+          <NuxtLink
+            to="/risk"
+            class="text-sage-deep hover:text-sage"
+          >
+            See how the profiles compare.
+          </NuxtLink>
         </p>
 
         <div class="mt-5">

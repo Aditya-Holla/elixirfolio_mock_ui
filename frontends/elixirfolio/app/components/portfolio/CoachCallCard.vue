@@ -52,14 +52,14 @@ defineProps<{ call: CoachCall }>()
 
     <div class="mt-4 flex items-center gap-2">
       <UButton
-        to="/coach-activity"
+        to="/rebalance"
         color="primary"
         class="flex-1 justify-center"
       >
         Review trade
       </UButton>
       <UButton
-        to="/coach-activity"
+        to="/rebalance"
         color="neutral"
         variant="outline"
         class="justify-center"

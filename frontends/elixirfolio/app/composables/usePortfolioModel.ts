@@ -36,6 +36,16 @@ export interface CoachCall {
   reasons: string[]
 }
 
+// A proposed trade for the upcoming rebalance.
+export interface ProposedTrade {
+  action: 'Trim' | 'Add'
+  ticker: string
+  fromWeight: number
+  toWeight: number
+  deltaValue: number // signed dollar change
+  reason: string
+}
+
 // Coach's track record, illustrative for the preview.
 export interface CoachRecord {
   wins: number
@@ -65,6 +75,7 @@ export interface PortfolioModel {
   activity: CoachActivity[]
   coachCall: CoachCall | null
   coachRecord: CoachRecord
+  trades: ProposedTrade[]
   seasonWins: number
   seasonLosses: number
   derived: boolean
@@ -163,6 +174,7 @@ export function usePortfolioModel() {
     // 6. The lead monthly rebalance call and the coach's record (illustrative).
     const coachCall = buildCoachCall(lineup, value)
     const coachRecord = buildCoachRecord(lineup)
+    const trades = buildTrades(lineup, value)
     const seasonWins = Math.round(120 + changePct * 220)
     const seasonLosses = Math.round(34 + (1 - changePct) * 12)
 
@@ -179,6 +191,7 @@ export function usePortfolioModel() {
       activity,
       coachCall,
       coachRecord,
+      trades,
       seasonWins,
       seasonLosses,
       derived: !engineWeights,
@@ -301,4 +314,49 @@ function buildCoachRecord(lineup: LineupEntry[]): CoachRecord {
     bestCallEdge: 0.128,
     trackYears: 5,
   }
+}
+
+// The trades Darwin proposes for the next rebalance: trim what has grown
+// top-heavy, top up the cover and ballast. Derived from the current weights.
+function buildTrades(lineup: LineupEntry[], value: number): ProposedTrade[] {
+  const active = [...lineup].filter(l => !l.benched).sort((a, b) => b.weight - a.weight)
+  if (active.length < 2) return []
+  const trades: ProposedTrade[] = []
+  const top = active[0]!
+  const trim = 0.02
+  trades.push({
+    action: 'Trim',
+    ticker: top.ticker,
+    fromWeight: top.weight,
+    toWeight: Math.max(0, top.weight - trim),
+    deltaValue: -Math.round(trim * value),
+    reason: `${top.ticker} grew to ${pct1(top.weight)} of the team. Trimming keeps one player from carrying too much going into earnings.`,
+  })
+
+  const cover = active.find(l => ['bonds', 'defensive', 'broad'].includes(clusterMeta(l.cluster_label).key) && l.ticker !== top.ticker)
+    ?? active[active.length - 1]!
+  trades.push({
+    action: 'Add',
+    ticker: cover.ticker,
+    fromWeight: cover.weight,
+    toWeight: cover.weight + trim,
+    deltaValue: Math.round(trim * value),
+    reason: `Topping up ${cover.ticker} as cover. It moves differently from your growth names, so it steadies the team.`,
+  })
+
+  // One smaller maintenance nudge on a light ballast position, if there is one.
+  const ballast = active.find(l => ['bonds', 'commodities'].includes(clusterMeta(l.cluster_label).key) && l.ticker !== cover.ticker && l.weight < 0.12)
+  if (ballast) {
+    const bump = 0.01
+    trades.push({
+      action: 'Add',
+      ticker: ballast.ticker,
+      fromWeight: ballast.weight,
+      toWeight: ballast.weight + bump,
+      deltaValue: Math.round(bump * value),
+      reason: `Nudging up ${ballast.ticker} to keep your downside inside your limit.`,
+    })
+  }
+
+  return trades
 }

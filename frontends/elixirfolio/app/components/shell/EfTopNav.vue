@@ -9,8 +9,7 @@ const { user } = useAuth()
 const nav = [
   { label: 'Roster', to: '/portfolio' },
   { label: 'Build your team', to: '/build' },
-  { label: 'Risk profile', to: '/risk' },
-  { label: 'Rebalance', to: '/coach-activity' },
+  { label: 'Rebalance', to: '/rebalance' },
   { label: 'Annual review', to: '/annual-review' },
 ]
 
