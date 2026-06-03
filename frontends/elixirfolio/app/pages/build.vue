@@ -89,12 +89,27 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
       </div>
     </div>
 
-    <!-- Add players: big and prominent, full width -->
-    <AddDraftPick class="mb-6" />
-
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <!-- Main column: scouting board + backtest at the bottom -->
+      <!-- Main column: add, review, board, backtest -->
       <div class="space-y-6">
+        <!-- Add players: big and prominent, at the top of the workspace -->
+        <AddDraftPick />
+
+        <!-- Scouting report: review a player's stats before adding it -->
+        <div v-if="roster.selectedPlayer">
+          <p class="ef-label mb-1.5">
+            Scouting report
+          </p>
+          <PlayerAnalysisCard />
+        </div>
+        <div
+          v-else-if="roster.hasPlayers"
+          class="flex items-center gap-2.5 rounded-xl border border-dashed border-hairline bg-card-2 px-4 py-3 text-sm text-soft"
+        >
+          <span class="i-lucide-mouse-pointer-click size-4 text-sage-deep" />
+          Click a player on your board to scout its full stats before you add it to the team.
+        </div>
+
         <div>
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-lg font-bold text-ink">
@@ -247,14 +262,8 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
         <BacktestPanel v-if="roster.hasTeam" />
       </div>
 
-      <!-- Right: review + assemble -->
+      <!-- Right: your team -->
       <aside class="space-y-5">
-        <div>
-          <p class="ef-label mb-1.5">
-            Scouting report
-          </p>
-          <PlayerAnalysisCard />
-        </div>
         <TeamSheet />
         <TeamBalance v-if="roster.hasTeam" />
         <LockInCard />
