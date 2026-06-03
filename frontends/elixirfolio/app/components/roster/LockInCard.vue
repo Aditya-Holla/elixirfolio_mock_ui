@@ -59,10 +59,10 @@ const lockIn = async () => {
       </div>
       <div class="flex items-center justify-between">
         <dt class="text-white/50">
-          Drawdown limit
+          Risk profile
         </dt>
-        <dd class="ef-num font-medium text-white">
-          -{{ riskProfile.drawdownLimit }}%
+        <dd class="font-medium text-white">
+          {{ riskProfile.profile.label }}
         </dd>
       </div>
     </dl>

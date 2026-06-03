@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// First-run risk capture. One decision per screen. The drawdown step is the
-// important one: the limit captured here becomes the hard boundary Darwin
-// manages every optimization to (see useRiskMapping / useDarwinEngine).
+// First-run risk capture. One decision per screen. The risk-profile step is the
+// important one: the profile chosen here sets the risk band and volatility target
+// Darwin runs every optimization at (see riskParameters / useDarwinEngine).
+import { RISK_PROFILES } from '~/stores/riskProfile'
+
 definePageMeta({ layout: 'onboarding' })
 
 const riskProfile = useRiskProfileStore()
@@ -13,7 +15,7 @@ const totalSteps = 4
 // Local working copies so nothing persists until the user moves forward.
 const goal = ref(riskProfile.goal || '')
 const amount = ref<number | null>(riskProfile.amount)
-const drawdown = ref(riskProfile.drawdownLimit)
+const level = ref(riskProfile.riskLevel)
 
 const goals = [
   { value: 'grow', label: 'Grow my money over the long run' },
@@ -34,10 +36,12 @@ const finishProfile = () => {
   next()
 }
 
-const commitDrawdown = () => {
-  riskProfile.setDrawdownLimit(drawdown.value)
+const commitProfile = () => {
+  riskProfile.setRiskLevel(level.value)
   next()
 }
+
+const chosenProfile = computed(() => RISK_PROFILES.find(p => p.key === level.value) ?? RISK_PROFILES[1]!)
 
 const subscribeAndEnter = () => {
   subscription.subscribe()
@@ -168,31 +172,31 @@ const skipForNow = () => {
       </div>
     </div>
 
-    <!-- Step 3: Drawdown limit (the important one) -->
+    <!-- Step 3: Risk profile (the important one) -->
     <div
       v-else-if="step === 2"
       class="ef-reveal"
     >
       <h2 class="font-display text-3xl font-bold text-ink">
-        How far could it fall before you would sell?
+        Pick the risk profile that fits you.
       </h2>
       <p class="mt-2 text-soft">
-        Imagine you had invested {{ money(amount || 10000) }}. Move the slider to the
-        deepest drop you could sit through without bailing out.
+        This is the one dial that matters. It sets how hard Darwin manages risk on
+        your team. There is no right answer, only the one you can stick with.
       </p>
 
-      <div class="mt-7 rounded-2xl border border-hairline bg-card p-6">
-        <DrawdownSlider
-          v-model="drawdown"
+      <div class="mt-6">
+        <RiskProfilePicker
+          v-model="level"
           :base-amount="amount || 10000"
         />
       </div>
 
       <div class="mt-5 rounded-xl bg-sage-soft/60 p-4 text-sm leading-relaxed text-soft">
-        The average investor panics near a 20 to 25% drop. Past that line, extra
-        theoretical return is fiction, because you will not stay invested to collect
-        it. This number becomes the hard limit Darwin manages your team to.
-        ElixirFolio will not let your portfolio breach it.
+        The average investor panics near a 20 to 25% drop. Picking more risk than you
+        can hold does not help: extra theoretical return is fiction if you sell at the
+        bottom. Darwin holds your team to the profile you choose, and you can change it
+        later.
       </div>
 
       <div class="mt-8 flex items-center justify-between">
@@ -206,9 +210,9 @@ const skipForNow = () => {
         <UButton
           color="primary"
           size="lg"
-          @click="commitDrawdown"
+          @click="commitProfile"
         >
-          Set my limit
+          Set my profile
         </UButton>
       </div>
     </div>
@@ -234,7 +238,7 @@ const skipForNow = () => {
         <ul class="mt-5 space-y-2.5 text-[15px] text-soft">
           <li class="flex items-start gap-2.5">
             <span class="i-lucide-check mt-0.5 size-4 shrink-0 text-sage-deep" />
-            Darwin coaches your team, bounded by your {{ drawdown }}% limit
+            Darwin coaches your team at your {{ chosenProfile.label }} profile
           </li>
           <li class="flex items-start gap-2.5">
             <span class="i-lucide-check mt-0.5 size-4 shrink-0 text-sage-deep" />

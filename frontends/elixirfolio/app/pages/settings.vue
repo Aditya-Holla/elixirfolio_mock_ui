@@ -4,20 +4,18 @@
 const riskProfile = useRiskProfileStore()
 const subscription = useSubscriptionStore()
 const portfolio = usePortfolioStore()
-const { bandLabel } = useRiskMapping()
 
-const draftLimit = ref(riskProfile.drawdownLimit)
-const savedLimit = ref(false)
+const draftLevel = ref(riskProfile.riskLevel)
+const savedLevel = ref(false)
+const dirty = computed(() => draftLevel.value !== riskProfile.riskLevel)
 
-const saveLimit = async () => {
-  riskProfile.setDrawdownLimit(draftLimit.value)
-  savedLimit.value = true
+const saveProfile = async () => {
+  riskProfile.setRiskLevel(draftLevel.value)
+  savedLevel.value = true
   // Re-coach so the change flows into the live portfolio immediately.
   await portfolio.recoach()
-  setTimeout(() => (savedLimit.value = false), 2500)
+  setTimeout(() => (savedLevel.value = false), 2500)
 }
-
-const band = computed(() => bandLabel(draftLimit.value))
 </script>
 
 <template>
@@ -32,46 +30,41 @@ const band = computed(() => bandLabel(draftLimit.value))
     </header>
 
     <div class="max-w-2xl space-y-5">
-      <!-- Risk limit -->
+      <!-- Risk profile -->
       <EfCard
         padded
         class="ef-reveal ef-reveal-1"
       >
         <h2 class="font-display text-lg font-bold text-ink">
-          Your drawdown limit
+          Your risk profile
         </h2>
         <p class="mt-1 text-sm text-soft">
-          The deepest drop you can sit through. This is the hard limit Darwin manages
-          your whole team to. Change it and Darwin re-coaches the team.
+          The one dial that matters. It sets how hard Darwin manages risk on your
+          team. Change it and Darwin re-coaches the team to the new profile.
         </p>
 
-        <div class="mt-5 rounded-2xl border border-hairline bg-card-2 p-5">
-          <DrawdownSlider
-            v-model="draftLimit"
+        <div class="mt-5">
+          <RiskProfilePicker
+            v-model="draftLevel"
             :base-amount="riskProfile.amount || 10000"
           />
         </div>
 
-        <div class="mt-4 flex items-center justify-between">
-          <p class="text-xs text-faint">
-            Darwin runs your team at a {{ band }} risk level to hold this limit.
-          </p>
-          <div class="flex items-center gap-3">
-            <span
-              v-if="savedLimit"
-              class="flex items-center gap-1.5 text-sm text-sage-deep"
-            >
-              <span class="i-lucide-check size-4" />
-              Saved and re-coached
-            </span>
-            <UButton
-              color="primary"
-              :disabled="draftLimit === riskProfile.drawdownLimit"
-              @click="saveLimit"
-            >
-              Save limit
-            </UButton>
-          </div>
+        <div class="mt-4 flex items-center justify-end gap-3">
+          <span
+            v-if="savedLevel"
+            class="flex items-center gap-1.5 text-sm text-sage-deep"
+          >
+            <span class="i-lucide-check size-4" />
+            Saved and re-coached
+          </span>
+          <UButton
+            color="primary"
+            :disabled="!dirty"
+            @click="saveProfile"
+          >
+            Save profile
+          </UButton>
         </div>
       </EfCard>
 
