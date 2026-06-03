@@ -80,6 +80,11 @@ const skipForNow = () => {
         Darwin coaches it at a risk level you can actually hold, so you stay
         invested and keep the compounding most people give up.
       </p>
+      <p class="mx-auto mt-4 max-w-md text-sm text-faint">
+        Darwin, the engine behind ElixirFolio, was co-architected with a professor at
+        UT McCombs. It has five years of live operating history on roughly $270M
+        through our affiliated institutional platform.
+      </p>
       <UButton
         color="primary"
         size="lg"
