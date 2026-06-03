@@ -17,7 +17,6 @@ export interface BacktestResult {
   derived: boolean
 }
 
-const LOOKBACK_YEARS = 10
 const RISK_FREE = 0.02
 const BENCH_CAGR = 0.105
 const BENCH_MAXDD = 0.34
@@ -27,8 +26,9 @@ function clamp(v: number, lo: number, hi: number) {
 }
 
 export function useBacktest() {
-  const run = (included: Player[], drawdownLimit: number): BacktestResult | null => {
+  const run = (included: Player[], drawdownLimit: number, years = 10): BacktestResult | null => {
     if (!included.length) return null
+    const horizon = Math.max(1, years)
 
     // Weight by risk-adjusted contribution (MVP weighted by coverage), holding
     // back cash scaled to how tight the drawdown limit is. Mirrors the sizing in
@@ -50,10 +50,10 @@ export function useBacktest() {
 
     const maxDrawdown = clamp(volatility * 1.9, 0.03, 0.7)
     const sharpe = clamp((cagr - RISK_FREE) / volatility, -0.5, 3)
-    const finalMultiple = Math.pow(1 + cagr, LOOKBACK_YEARS)
+    const finalMultiple = Math.pow(1 + cagr, horizon)
 
     return {
-      years: LOOKBACK_YEARS,
+      years: horizon,
       cagr,
       volatility,
       maxDrawdown,

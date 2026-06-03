@@ -72,40 +72,7 @@ const roster = useRosterStore()
 
       <!-- Right rail -->
       <aside class="space-y-5">
-        <!-- Team selection toolbar -->
-        <EfCard
-          padded
-          class="ef-reveal ef-reveal-1"
-        >
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="font-display text-lg font-bold text-ink">
-                Choose your team
-              </h3>
-              <p class="ef-label mt-0.5">
-                {{ roster.includedPlayers.length }} of {{ roster.tickers.length }} on the team
-              </p>
-            </div>
-            <div class="flex gap-2">
-              <button
-                type="button"
-                class="rounded-lg border border-hairline px-2.5 py-1.5 text-xs text-ink hover:bg-card-2"
-                @click="roster.addAllToTeam()"
-              >
-                Add all
-              </button>
-              <button
-                type="button"
-                class="rounded-lg border border-hairline px-2.5 py-1.5 text-xs text-ink hover:bg-card-2"
-                @click="roster.clearTeam()"
-              >
-                Clear
-              </button>
-            </div>
-          </div>
-        </EfCard>
-
-        <RosterRail class="ef-reveal ef-reveal-2" />
+        <TeamSheet class="ef-reveal ef-reveal-1" />
         <TeamBalance
           v-if="roster.hasTeam"
           class="ef-reveal ef-reveal-3"

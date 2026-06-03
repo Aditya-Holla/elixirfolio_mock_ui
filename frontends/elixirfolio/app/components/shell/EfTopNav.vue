@@ -9,6 +9,7 @@ const { user } = useAuth()
 const nav = [
   { label: 'Draft', to: '/draft' },
   { label: 'Build your team', to: '/build' },
+  { label: 'Risk profile', to: '/risk' },
   { label: 'Your team', to: '/portfolio' },
   { label: 'Annual review', to: '/annual-review' },
   { label: 'Hall of Fame', to: '/hall-of-fame' },

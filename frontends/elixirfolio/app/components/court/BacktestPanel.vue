@@ -6,7 +6,16 @@ const roster = useRosterStore()
 const riskProfile = useRiskProfileStore()
 const backtester = useBacktest()
 
-const result = computed(() => backtester.run(roster.includedPlayers, riskProfile.drawdownLimit))
+const periods = [
+  { value: 1, label: '1Y' },
+  { value: 2, label: '2Y' },
+  { value: 3, label: '3Y' },
+  { value: 5, label: '5Y' },
+  { value: 10, label: 'MAX' },
+]
+const years = ref(10)
+
+const result = computed(() => backtester.run(roster.includedPlayers, riskProfile.drawdownLimit, years.value))
 
 const beatsMarket = computed(() => !!result.value && result.value.cagr >= result.value.benchmarkCagr)
 </script>
@@ -22,13 +31,27 @@ const beatsMarket = computed(() => !!result.value && result.value.cagr >= result
           How this exact team would have held up. Swap players and watch it move.
         </p>
       </div>
-      <span
-        v-if="result"
-        class="rounded-full px-3 py-1 text-xs font-medium"
-        :class="result.withinLimit ? 'bg-sage-soft text-sage-deep' : 'bg-[#fce9e6] text-loss'"
-      >
-        {{ result.withinLimit ? 'Within your limit' : 'Above your limit' }}
-      </span>
+      <div class="flex items-center gap-3">
+        <div class="flex gap-1 rounded-lg border border-hairline bg-card p-1">
+          <button
+            v-for="p in periods"
+            :key="p.value"
+            type="button"
+            class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+            :class="years === p.value ? 'bg-sage text-white' : 'text-soft hover:text-ink'"
+            @click="years = p.value"
+          >
+            {{ p.label }}
+          </button>
+        </div>
+        <span
+          v-if="result"
+          class="rounded-full px-3 py-1 text-xs font-medium"
+          :class="result.withinLimit ? 'bg-sage-soft text-sage-deep' : 'bg-[#fce9e6] text-loss'"
+        >
+          {{ result.withinLimit ? 'Within your limit' : 'Above your limit' }}
+        </span>
+      </div>
     </div>
 
     <div
