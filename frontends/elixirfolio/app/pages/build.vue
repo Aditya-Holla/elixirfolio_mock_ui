@@ -9,7 +9,7 @@ const inspo = useInspo()
 const themeFilter = ref('all')
 const statusFilter = ref('all')
 const sortBy = ref<'recent' | 'mvp' | 'name'>('recent')
-const view = ref<'cards' | 'court'>('cards')
+const view = ref<'cards' | 'court' | 'board'>('cards')
 
 const allCards = computed(() => roster.players.map((p, i) => {
   const change = inspo.mockDayChange(p.ticker)
@@ -151,12 +151,12 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
               </select>
               <div class="flex gap-1 rounded-lg border border-hairline bg-card p-1">
                 <button
-                  v-for="v in ['cards', 'court']"
+                  v-for="v in ['cards', 'court', 'board']"
                   :key="v"
                   type="button"
                   class="rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors"
                   :class="view === v ? 'bg-sage-soft text-sage-deep' : 'text-soft hover:text-ink'"
-                  @click="view = (v as 'cards' | 'court')"
+                  @click="view = (v as 'cards' | 'court' | 'board')"
                 >
                   {{ v }}
                 </button>
@@ -196,6 +196,9 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
             v-else-if="view === 'court'"
             dim-mode="offTeam"
           />
+
+          <!-- Draft board with the Top-N slider -->
+          <DraftBoard v-else-if="view === 'board'" />
 
           <!-- Cards -->
           <div
