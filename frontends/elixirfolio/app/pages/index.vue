@@ -4,7 +4,7 @@
 definePageMeta({ layout: false })
 
 onMounted(() => {
-  navigateTo('/build')
+  navigateTo('/draft')
 })
 </script>
 

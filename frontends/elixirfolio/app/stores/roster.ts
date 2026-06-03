@@ -1,40 +1,39 @@
-// The roster: the team the manager is drafting. Source of truth for which
-// players are on the board, which are benched (excluded, not deleted), which is
-// selected, and the latest analytics bundle from the engine. Shared by the Build
-// screen, the handoff, and Portfolio.
+// The roster, in two tiers, matching the build flow:
+//   pool  — every candidate you have drafted from any source (the Draft screen)
+//   team  — the subset you have actually chosen to field (the Build screen)
+// A drafted candidate starts in the pool only. You add it to the team on the
+// Build screen. Player stats are available wherever a player is selected.
 
 export const useRosterStore = defineStore('ef-roster', () => {
   const engine = useDarwinEngine()
   const universe = useTickerUniverse()
 
-  // The drafted tickers (the draft list).
+  // The drafted candidates (the pool).
   const tickers = ref<RosterTicker[]>([])
-  // Latest analytics bundle (players + quadrant points).
+  // Latest analytics bundle (players + quadrant points) for the whole pool.
   const bundle = ref<AnalyticsBundle | null>(null)
-  // Benched tickers. Benched, not deleted.
-  const excluded = ref<string[]>([])
-  // The selected player whose analysis card is open.
+  // Tickers the user has put on the team (subset of the pool).
+  const team = ref<string[]>([])
+  // The selected player whose stats card is open.
   const selected = ref<string | null>(null)
 
-  // Where the current analytics came from: the live engine or the mock fallback.
   const source = ref<AnalysisSource | null>(null)
-  // Whole-board analysis in flight.
   const analyzing = ref(false)
-  // Newly added tickers awaiting their first scores (Darwin is analyzing).
   const pending = ref<string[]>([])
-  // The most recent optimization result, handed to Portfolio.
   const lastResult = ref<OptimizationResult | null>(null)
 
   const hasPlayers = computed(() => tickers.value.length > 0)
+  const hasTeam = computed(() => team.value.length > 0)
 
-  // Players merged with client-side exclusion state, keyed for the court/roster.
+  // Every drafted candidate, with its on-team state.
   const players = computed<Player[]>(() => {
-    const excludedSet = new Set(excluded.value)
+    const onTeam = new Set(team.value)
     const list = bundle.value?.players ?? []
-    return list.map(p => ({ ...p, isExcluded: excludedSet.has(p.ticker) }))
+    return list.map(p => ({ ...p, onTeam: onTeam.has(p.ticker) }))
   })
 
-  const includedPlayers = computed(() => players.value.filter(p => !p.isExcluded))
+  // The players actually on the team. Used by backtest, balance, lock-in, portfolio.
+  const includedPlayers = computed(() => players.value.filter(p => p.onTeam))
 
   const selectedPlayer = computed<Player | null>(() => {
     if (!selected.value) return null
@@ -42,10 +41,10 @@ export const useRosterStore = defineStore('ef-roster', () => {
   })
 
   const isPending = (ticker: string) => pending.value.includes(ticker)
-  const isExcluded = (ticker: string) => excluded.value.includes(ticker)
+  const isOnTeam = (ticker: string) => team.value.includes(ticker)
+  const inPool = (ticker: string) => tickers.value.some(t => t.ticker === ticker.toUpperCase())
 
-  // Re-run analysis for the whole roster. Newly added tickers are shown as
-  // pending until scores return.
+  // Re-run analysis for the whole pool.
   async function runAnalysis(newTickers: string[] = []) {
     if (!tickers.value.length) {
       bundle.value = null
@@ -66,6 +65,7 @@ export const useRosterStore = defineStore('ef-roster', () => {
     }
   }
 
+  // Drafting adds a candidate to the pool (not the team).
   function addTicker(ticker: string, name?: string) {
     const symbol = ticker.toUpperCase()
     if (tickers.value.some(t => t.ticker === symbol)) {
@@ -77,8 +77,6 @@ export const useRosterStore = defineStore('ef-roster', () => {
     runAnalysis([symbol])
   }
 
-  // Adds many tickers at once (e.g. copying a Hall of Fame lineup) with a single
-  // analysis run.
   function addMany(entries: RosterTicker[]) {
     const added: string[] = []
     for (const entry of entries) {
@@ -90,22 +88,31 @@ export const useRosterStore = defineStore('ef-roster', () => {
     if (added.length) runAnalysis(added)
   }
 
-  // Removes a player from the draft entirely (different from benching).
+  // Removes a candidate from the pool entirely (and the team).
   function removeTicker(ticker: string) {
     tickers.value = tickers.value.filter(t => t.ticker !== ticker)
-    excluded.value = excluded.value.filter(t => t !== ticker)
+    team.value = team.value.filter(t => t !== ticker)
     if (selected.value === ticker) selected.value = null
     runAnalysis()
   }
 
-  // Benches or un-benches a player. Benched players stay on the roster.
-  function toggleExcluded(ticker: string) {
-    if (excluded.value.includes(ticker)) {
-      excluded.value = excluded.value.filter(t => t !== ticker)
-    }
-    else {
-      excluded.value = [...excluded.value, ticker]
-    }
+  // Team selection (the Build screen).
+  function toggleTeam(ticker: string) {
+    if (!inPool(ticker)) return
+    if (team.value.includes(ticker)) team.value = team.value.filter(t => t !== ticker)
+    else team.value = [...team.value, ticker]
+  }
+
+  function addToTeam(ticker: string) {
+    if (inPool(ticker) && !team.value.includes(ticker)) team.value = [...team.value, ticker]
+  }
+
+  function addAllToTeam() {
+    team.value = tickers.value.map(t => t.ticker)
+  }
+
+  function clearTeam() {
+    team.value = []
   }
 
   function select(ticker: string | null) {
@@ -115,7 +122,7 @@ export const useRosterStore = defineStore('ef-roster', () => {
   function reset() {
     tickers.value = []
     bundle.value = null
-    excluded.value = []
+    team.value = []
     selected.value = null
     source.value = null
     lastResult.value = null
@@ -124,23 +131,28 @@ export const useRosterStore = defineStore('ef-roster', () => {
   return {
     tickers,
     bundle,
-    excluded,
+    team,
     selected,
     source,
     analyzing,
     pending,
     lastResult,
     hasPlayers,
+    hasTeam,
     players,
     includedPlayers,
     selectedPlayer,
     isPending,
-    isExcluded,
+    isOnTeam,
+    inPool,
     runAnalysis,
     addTicker,
     addMany,
     removeTicker,
-    toggleExcluded,
+    toggleTeam,
+    addToTeam,
+    addAllToTeam,
+    clearTeam,
     select,
     reset,
   }

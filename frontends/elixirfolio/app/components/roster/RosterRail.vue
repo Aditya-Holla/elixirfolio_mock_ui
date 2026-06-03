@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Your roster: every drafted player with its cluster color, name, and MVP badge.
-// Benched players are dimmed. Clicking selects the player on the court.
+// Your candidates: every drafted player (the pool), with its cluster color, name,
+// and MVP badge. A check shows who is on the team; the toggle adds or removes.
+// Clicking a row selects the player to read its stats.
 const roster = useRosterStore()
 
 const rows = computed(() => {
@@ -21,16 +22,16 @@ const rows = computed(() => {
   <EfCard padded>
     <div class="flex items-center justify-between">
       <h3 class="font-display text-lg font-bold text-ink">
-        Your roster
+        Your candidates
       </h3>
-      <span class="text-xs text-faint">{{ roster.tickers.length }} drafted</span>
+      <span class="text-xs text-faint">{{ roster.tickers.length }} drafted · {{ roster.includedPlayers.length }} on team</span>
     </div>
 
     <div
       v-if="!roster.hasPlayers"
       class="py-6 text-center text-sm text-soft"
     >
-      No players yet. Search above to draft your first.
+      No players yet. Draft your first from any source.
     </div>
 
     <ul
@@ -40,11 +41,12 @@ const rows = computed(() => {
       <li
         v-for="row in rows.scoredRows"
         :key="row.player!.ticker"
+        class="flex items-center gap-1 rounded-lg pr-1 transition-colors"
+        :class="{ 'bg-sage-soft': roster.selected === row.player!.ticker }"
       >
         <button
           type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-card-2"
-          :class="{ 'opacity-40': row.player!.isExcluded, 'bg-sage-soft': roster.selected === row.player!.ticker }"
+          class="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-card-2"
           @click="roster.select(row.player!.ticker)"
         >
           <span class="flex min-w-0 items-center gap-2.5">
@@ -54,10 +56,6 @@ const rows = computed(() => {
             />
             <span class="min-w-0">
               <span class="ef-num font-semibold text-ink">{{ row.player!.ticker }}</span>
-              <span
-                v-if="row.player!.isExcluded"
-                class="ml-1.5 text-[11px] text-faint"
-              >benched</span>
               <span class="block truncate text-xs text-faint">{{ row.player!.fullName }}</span>
             </span>
           </span>
@@ -70,6 +68,18 @@ const rows = computed(() => {
               {{ Math.round(row.player!.mvp_score) }}
             </span>
           </span>
+        </button>
+        <button
+          type="button"
+          class="shrink-0 rounded p-1.5"
+          :class="row.player!.onTeam ? 'text-sage-deep' : 'text-faint hover:text-sage-deep'"
+          :title="row.player!.onTeam ? 'On the team. Remove.' : 'Add to team'"
+          @click="roster.toggleTeam(row.player!.ticker)"
+        >
+          <span
+            class="size-4"
+            :class="row.player!.onTeam ? 'i-lucide-check-circle-2' : 'i-lucide-circle-plus'"
+          />
         </button>
       </li>
 

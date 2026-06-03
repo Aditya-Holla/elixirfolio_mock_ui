@@ -15,13 +15,14 @@ const QUADRANT_LABELS: Array<[number, number, string]> = [
   [0.75, 0.25, 'Pure defense'],
 ]
 
-export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, excludedTickers: Ref<string[]>) {
+// dimTickers are faded on the court (e.g. candidates not on the team).
+export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, dimTickers: Ref<string[]>) {
   return computed(() => {
     if (!bundle.value) return { data: [], layout: {} }
     const points = bundle.value.quadrant?.points ?? []
     const players = bundle.value.players ?? []
     const playerMap = Object.fromEntries(players.map(p => [p.ticker, p]))
-    const excluded = new Set(excludedTickers.value)
+    const excluded = new Set(dimTickers.value)
 
     // Group by cluster so each cluster is one trace with a stable palette color.
     const byCluster = new Map<string, QuadrantPoint[]>()

@@ -7,9 +7,10 @@ const route = useRoute()
 const { user } = useAuth()
 
 const nav = [
-  { label: 'Inspo', to: '/build' },
-  { label: 'Roster', to: '/portfolio' },
-  { label: 'Rebalance', to: '/coach-activity' },
+  { label: 'Draft', to: '/draft' },
+  { label: 'Build your team', to: '/build' },
+  { label: 'Your team', to: '/portfolio' },
+  { label: 'Annual review', to: '/annual-review' },
   { label: 'Hall of Fame', to: '/hall-of-fame' },
 ]
 

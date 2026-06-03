@@ -1,12 +1,21 @@
 <script setup lang="ts">
-// The centerpiece of the Build screen: a 2x2 offense/defense court. Players are
-// bubbles sized by MVP and colored by cluster. Click selects a player. Benched
-// players stay on the court, dimmed.
+// A 2x2 offense/defense court. Players are bubbles sized by MVP and colored by
+// cluster. Click selects a player. When `dimMode` is 'offTeam' (the Build
+// screen), candidates not on the team are faded; on the Draft screen all
+// candidates show solid.
+const props = withDefaults(defineProps<{ dimMode?: 'none' | 'offTeam' }>(), {
+  dimMode: 'none',
+})
+
 const roster = useRosterStore()
 
-const excludedRef = computed(() => roster.excluded)
+const dimRef = computed(() =>
+  props.dimMode === 'offTeam'
+    ? roster.players.filter(p => !p.onTeam).map(p => p.ticker)
+    : [],
+)
 const bundleRef = computed(() => roster.bundle)
-const court = usePlayerCourt(bundleRef, excludedRef)
+const court = usePlayerCourt(bundleRef, dimRef)
 
 // Clusters present, for the legend (color plus friendly role name, never the
 // raw cluster id).

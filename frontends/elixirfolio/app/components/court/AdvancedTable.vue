@@ -75,12 +75,12 @@ const toggleRow = (ticker: string) => {
   selected.value = next
 }
 
-const benchSelected = () => {
-  for (const t of selected.value) if (!roster.isExcluded(t)) roster.toggleExcluded(t)
+const removeSelected = () => {
+  for (const t of selected.value) if (roster.isOnTeam(t)) roster.toggleTeam(t)
   selected.value = new Set()
 }
 const addSelected = () => {
-  for (const t of selected.value) if (roster.isExcluded(t)) roster.toggleExcluded(t)
+  for (const t of selected.value) roster.addToTeam(t)
   selected.value = new Set()
 }
 </script>
@@ -99,9 +99,9 @@ const addSelected = () => {
         <button
           type="button"
           class="rounded-lg border border-hairline px-3 py-1.5 text-sm text-ink hover:bg-card-2"
-          @click="benchSelected"
+          @click="removeSelected"
         >
-          Bench
+          Remove from team
         </button>
         <button
           type="button"
@@ -158,7 +158,7 @@ const addSelected = () => {
             v-for="p in sorted"
             :key="p.ticker"
             class="border-b border-hairline/60 transition-colors hover:bg-card-2"
-            :class="{ 'opacity-45': p.isExcluded }"
+            :class="{ 'opacity-45': !p.onTeam }"
           >
             <td class="p-2">
               <input
@@ -172,7 +172,7 @@ const addSelected = () => {
               <button
                 type="button"
                 class="flex items-center gap-1.5 text-ink"
-                :class="{ 'line-through': p.isExcluded }"
+                :class="{ 'text-faint': !p.onTeam }"
                 @click="roster.select(p.ticker)"
               >
                 <span class="ef-num font-semibold">{{ p.ticker }}</span>

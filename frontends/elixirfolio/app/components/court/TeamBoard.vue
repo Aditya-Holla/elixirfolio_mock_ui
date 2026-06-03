@@ -71,18 +71,15 @@ const onTeamCount = (key: string) =>
           <li
             v-for="p in cat.players"
             :key="p.ticker"
-            class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-card-2"
-            :class="{ 'opacity-45': p.isExcluded }"
+            class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors"
+            :class="p.onTeam ? 'bg-sage-soft/50' : 'hover:bg-card-2'"
           >
             <button
               type="button"
               class="flex min-w-0 flex-1 items-center gap-2 text-left"
               @click="roster.select(p.ticker)"
             >
-              <span
-                class="ef-num text-sm font-semibold text-ink"
-                :class="{ 'line-through': p.isExcluded }"
-              >{{ p.ticker }}</span>
+              <span class="ef-num text-sm font-semibold text-ink">{{ p.ticker }}</span>
               <RoleBadge :player="p" />
               <span
                 class="ef-num ml-auto rounded px-1.5 py-0.5 text-[11px] font-medium"
@@ -91,13 +88,14 @@ const onTeamCount = (key: string) =>
             </button>
             <button
               type="button"
-              class="shrink-0 rounded p-1 text-faint hover:text-ink"
-              :title="p.isExcluded ? 'Add back to team' : 'Bench'"
-              @click="roster.toggleExcluded(p.ticker)"
+              class="shrink-0 rounded p-1"
+              :class="p.onTeam ? 'text-sage-deep' : 'text-faint hover:text-sage-deep'"
+              :title="p.onTeam ? 'On the team. Remove.' : 'Add to team'"
+              @click="roster.toggleTeam(p.ticker)"
             >
               <span
                 class="size-4"
-                :class="p.isExcluded ? 'i-lucide-rotate-ccw' : 'i-lucide-circle-minus'"
+                :class="p.onTeam ? 'i-lucide-check-circle-2' : 'i-lucide-circle-plus'"
               />
             </button>
           </li>

@@ -19,8 +19,9 @@ export interface Player {
   confidence: number // 0 to 1, coverage of price history
   partial_history: boolean
   is_foundation: boolean
-  // Client-side roster state. Benched, not deleted.
-  isExcluded?: boolean
+  // Client-side roster state. True when the player is on the team (fielded), not
+  // just in the drafted pool.
+  onTeam?: boolean
 }
 
 export interface QuadrantPoint {

@@ -174,22 +174,23 @@ const advancedStats = computed(() => {
       </div>
     </div>
 
-    <!-- Primary action: bench or add back -->
+    <!-- Primary action: add to / remove from the team -->
     <button
       type="button"
       class="mt-5 w-full rounded-xl py-3 text-[15px] font-medium transition-colors"
-      :class="roster.isExcluded(player.ticker)
-        ? 'bg-sage text-white hover:bg-sage-deep'
-        : 'border border-hairline bg-card text-ink hover:bg-card-2'"
-      @click="roster.toggleExcluded(player.ticker)"
+      :class="roster.isOnTeam(player.ticker)
+        ? 'border border-hairline bg-card text-ink hover:bg-card-2'
+        : 'bg-sage text-white hover:bg-sage-deep'"
+      @click="roster.toggleTeam(player.ticker)"
     >
-      {{ roster.isExcluded(player.ticker) ? 'Add back to team' : 'Drop from team' }}
+      {{ roster.isOnTeam(player.ticker) ? 'Remove from team' : 'Add to team' }}
     </button>
     <p
-      v-if="roster.isExcluded(player.ticker)"
       class="mt-2 text-center text-xs text-faint"
     >
-      Benched, not deleted. It stays on the court, dimmed, and can earn its spot back.
+      {{ roster.isOnTeam(player.ticker)
+        ? 'On your team. Remove it to keep it as a candidate you are watching.'
+        : 'A candidate in your pool. Add it to field it on your team.' }}
     </p>
   </EfCard>
 
