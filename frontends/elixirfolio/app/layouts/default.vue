@@ -5,7 +5,7 @@
 <template>
   <div class="min-h-screen bg-paper text-ink">
     <EfTopNav />
-    <main class="mx-auto max-w-7xl">
+    <main class="mx-auto w-full max-w-[1760px]">
       <slot />
     </main>
   </div>

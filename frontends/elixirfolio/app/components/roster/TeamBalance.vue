@@ -14,6 +14,23 @@ function avg(values: number[]): number {
   return values.reduce((a, b) => a + b, 0) / values.length
 }
 
+// Sector breakdown: how the team splits across movement clusters (the same
+// categories the draft board uses), shown inline as a stacked bar plus a legend.
+const sectors = computed(() => {
+  const players = included.value
+  const groups = new Map<string, { name: string, color: string, count: number }>()
+  for (const p of players) {
+    const meta = clusterMeta(p.cluster_label)
+    const cur = groups.get(meta.key) ?? { name: meta.name, color: meta.color, count: 0 }
+    cur.count += 1
+    groups.set(meta.key, cur)
+  }
+  const total = players.length || 1
+  return [...groups.entries()]
+    .map(([key, v]) => ({ key, ...v, share: v.count / total }))
+    .sort((a, b) => b.count - a.count)
+})
+
 // Cluster spread: how concentrated the team is in any single cluster.
 const balanceNote = computed(() => {
   const players = included.value
@@ -71,6 +88,41 @@ const balanceNote = computed(() => {
           />
         </div>
       </div>
+    </div>
+
+    <!-- Sector breakdown -->
+    <div
+      v-if="sectors.length"
+      class="mt-5"
+    >
+      <p class="ef-label">
+        Sectors
+      </p>
+      <div class="mt-2 flex h-2.5 overflow-hidden rounded-full">
+        <div
+          v-for="s in sectors"
+          :key="s.key"
+          class="h-full"
+          :style="{ width: pct(s.share), backgroundColor: s.color }"
+          :title="`${s.name}: ${s.count}`"
+        />
+      </div>
+      <ul class="mt-3 space-y-1.5">
+        <li
+          v-for="s in sectors"
+          :key="s.key"
+          class="flex items-center justify-between text-sm"
+        >
+          <span class="flex items-center gap-2">
+            <span
+              class="size-2.5 rounded-full"
+              :style="{ backgroundColor: s.color }"
+            />
+            <span class="text-soft">{{ s.name }}</span>
+          </span>
+          <span class="ef-num text-xs text-faint">{{ s.count }} · {{ pct(s.share) }}</span>
+        </li>
+      </ul>
     </div>
 
     <p class="mt-4 text-sm leading-relaxed text-soft">

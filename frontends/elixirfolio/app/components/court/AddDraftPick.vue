@@ -105,44 +105,58 @@ const addAll = (items: Array<{ ticker: string, name: string }>) => roster.addMan
       <p class="ef-label mt-4">
         Source type
       </p>
-      <div class="relative mt-1.5 flex items-center gap-2">
+      <div class="mt-1.5 flex items-center gap-2">
         <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sage text-white">
           <span class="i-lucide-hash size-5" />
         </span>
-        <button
-          type="button"
-          class="flex flex-1 items-center justify-between rounded-lg border border-hairline bg-card px-3.5 py-2.5 text-left text-[15px] text-ink"
-          @click="menuOpen = !menuOpen"
-        >
-          {{ SOURCE_LABEL[source] }}
-          <span class="i-lucide-chevron-down size-4 text-faint" />
-        </button>
-
-        <div
-          v-if="menuOpen"
-          class="absolute left-12 top-12 z-40 w-64 overflow-hidden rounded-xl border border-hairline bg-card py-1.5 shadow-lg"
-        >
-          <template
-            v-for="grp in sourceGroups"
-            :key="grp.group"
+        <div class="relative flex-1">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between rounded-lg border bg-card px-3.5 py-2.5 text-left text-[15px] text-ink transition-colors"
+            :class="menuOpen ? 'border-sage' : 'border-hairline hover:border-sage/50'"
+            @click="menuOpen = !menuOpen"
           >
-            <p class="ef-label px-4 pb-1 pt-2">
-              {{ grp.group }}
-            </p>
-            <button
-              v-for="item in grp.items"
-              :key="item.key"
-              type="button"
-              class="flex w-full items-center justify-between px-4 py-2 text-left text-[15px] text-ink hover:bg-card-2"
-              @click="choose(item.key)"
+            {{ SOURCE_LABEL[source] }}
+            <span
+              class="i-lucide-chevron-down size-4 text-faint transition-transform"
+              :class="{ 'rotate-180': menuOpen }"
+            />
+          </button>
+
+          <!-- click-outside backdrop -->
+          <div
+            v-if="menuOpen"
+            class="fixed inset-0 z-40"
+            @click="menuOpen = false"
+          />
+
+          <div
+            v-if="menuOpen"
+            class="absolute inset-x-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-hairline bg-card py-1.5 shadow-xl"
+          >
+            <template
+              v-for="grp in sourceGroups"
+              :key="grp.group"
             >
-              {{ item.label }}
-              <span
-                v-if="source === item.key"
-                class="i-lucide-check size-4 text-sage"
-              />
-            </button>
-          </template>
+              <p class="ef-label px-4 pb-1 pt-2">
+                {{ grp.group }}
+              </p>
+              <button
+                v-for="item in grp.items"
+                :key="item.key"
+                type="button"
+                class="flex w-full items-center justify-between px-4 py-2.5 text-left text-[15px] transition-colors"
+                :class="source === item.key ? 'bg-sage-soft font-medium text-sage-deep' : 'text-ink hover:bg-card-2'"
+                @click="choose(item.key)"
+              >
+                {{ item.label }}
+                <span
+                  v-if="source === item.key"
+                  class="i-lucide-check size-4 text-sage"
+                />
+              </button>
+            </template>
+          </div>
         </div>
       </div>
 

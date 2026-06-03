@@ -24,7 +24,7 @@ const initial = computed(() => (user.value?.name || user.value?.email || 'Y').sl
 
 <template>
   <header class="sticky top-0 z-30 border-b border-hairline bg-card/90 backdrop-blur">
-    <div class="mx-auto flex h-16 max-w-7xl items-center gap-8 px-8">
+    <div class="mx-auto flex h-16 w-full max-w-[1760px] items-center gap-8 px-8">
       <NuxtLink to="/build">
         <EfLogo />
       </NuxtLink>

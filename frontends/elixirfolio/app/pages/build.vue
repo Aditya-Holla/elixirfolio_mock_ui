@@ -26,7 +26,7 @@ const views: Array<{ key: BuildView, label: string, icon: string }> = [
       </p>
     </header>
 
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
       <!-- Main column -->
       <div class="space-y-5">
         <AddDraftPick class="ef-reveal ef-reveal-1" />
