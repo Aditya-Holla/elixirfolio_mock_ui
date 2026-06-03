@@ -16,13 +16,23 @@ interface PersistedProfile {
   goal: string
   amount: number | null
   completed: boolean
+  rebalanceFrequency: string
 }
+
+// The rebalance cadences offered in the build tab. Value is the engine's
+// single-character rebalancing_frequency code.
+export const REBALANCE_OPTIONS = [
+  { value: 'M', label: 'Monthly', note: 'Darwin tunes weights every month.' },
+  { value: 'Q', label: 'Quarterly', note: 'A lighter touch, four times a year.' },
+  { value: 'A', label: 'Annually', note: 'Set it and review once a year.' },
+]
 
 export const useRiskProfileStore = defineStore('ef-risk-profile', () => {
   const drawdownLimit = ref(20) // percent, default 20
   const goal = ref('')
   const amount = ref<number | null>(null)
   const completed = ref(false)
+  const rebalanceFrequency = ref('M') // how often Darwin rebalances
 
   function hydrate() {
     if (typeof window === 'undefined') return
@@ -34,6 +44,7 @@ export const useRiskProfileStore = defineStore('ef-risk-profile', () => {
       goal.value = parsed.goal ?? ''
       amount.value = parsed.amount ?? null
       completed.value = parsed.completed ?? false
+      rebalanceFrequency.value = parsed.rebalanceFrequency ?? 'M'
     }
     catch {
       // Corrupt or unavailable storage. Fall back to defaults.
@@ -47,12 +58,13 @@ export const useRiskProfileStore = defineStore('ef-risk-profile', () => {
       goal: goal.value,
       amount: amount.value,
       completed: completed.value,
+      rebalanceFrequency: rebalanceFrequency.value,
     }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
   }
 
   // Keep storage in sync whenever any field changes.
-  watch([drawdownLimit, goal, amount, completed], persist)
+  watch([drawdownLimit, goal, amount, completed, rebalanceFrequency], persist)
 
   function setDrawdownLimit(value: number) {
     drawdownLimit.value = Math.min(40, Math.max(5, Math.round(value)))
@@ -70,6 +82,7 @@ export const useRiskProfileStore = defineStore('ef-risk-profile', () => {
     goal,
     amount,
     completed,
+    rebalanceFrequency,
     riskParameters,
     hydrate,
     persist,

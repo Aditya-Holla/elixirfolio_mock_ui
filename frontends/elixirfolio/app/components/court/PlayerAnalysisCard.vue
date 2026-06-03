@@ -1,16 +1,50 @@
 <script setup lang="ts">
-// The selected player's analysis. Leads with plain stats; the finance jargon
-// lives behind an Advanced toggle, collapsed by default. The primary action
-// drops or adds the player from the team (benches, never deletes).
+// Player stats: the selected player's full read. Leads with a plain-English
+// scouting note and the headline stats; the finance jargon lives behind an
+// Advanced toggle. The primary action drops or adds the player (benches, never
+// deletes).
 const roster = useRosterStore()
+const universe = useTickerUniverse()
 
 const player = computed(() => roster.selectedPlayer)
 const meta = computed(() => (player.value ? clusterMeta(player.value.cluster_label) : null))
+const role = computed(() => (player.value ? useAssetRole().role(player.value) : null))
+const asset = computed(() => (player.value ? universe.lookup(player.value.ticker) : undefined))
 const quadrant = computed(() =>
   player.value
     ? courtQuadrant(player.value.defensive_contribution, player.value.offensive_contribution)
     : null,
 )
+
+const KIND_LABEL: Record<string, string> = {
+  stock: 'Stock', etf: 'ETF', bond: 'Bond', commodity: 'Commodity',
+}
+const kindLabel = computed(() => (asset.value ? KIND_LABEL[asset.value.kind] : 'Asset'))
+
+// A plain-English scouting note in Darwin's voice, keyed to the player's role.
+const scoutingNote = computed(() => {
+  const p = player.value
+  if (!p || !role.value) return ''
+  const t = p.ticker
+  let note: string
+  switch (role.value.key) {
+    case 'GS':
+      note = `Carries the offense. ${t} is here to grow the team, and it earns its keep when the market runs. The trade-off is a sharper fall when things turn, which is why Darwin caps how large it gets.`
+      break
+    case 'IA':
+      note = `An anchor. ${t} holds the line and tends to keep paying while you wait. It will not win the season on its own, but it steadies everything around it.`
+      break
+    case 'DP':
+      note = `Pure cushion. ${t} tends to hold up, sometimes even rise, when your growth names fall. It is the player you are glad to have on a bad day.`
+      break
+    default:
+      note = `A two-way player. ${t} contributes on both ends, offense and defense, which makes it easy to build a team around.`
+  }
+  if (p.partial_history) {
+    note += ' Its score leans on thinner price history, so read it with a little caution.'
+  }
+  return note
+})
 
 const showAdvanced = ref(false)
 
@@ -20,8 +54,8 @@ const plainStats = computed(() => {
   return [
     { label: 'Offensive', value: pct(p.offensive_contribution), hint: 'adds to returns' },
     { label: 'Defensive', value: pct(p.defensive_contribution), hint: 'cushions losses' },
+    { label: 'Typical year', value: pct1(p.cagr), hint: 'growth a year, historically' },
     { label: 'How far it falls', value: pct1(p.max_drawdown), hint: 'worst drop, historically' },
-    { label: 'Coverage', value: pct(p.confidence), hint: 'price history behind the score' },
   ]
 })
 
@@ -42,6 +76,9 @@ const advancedStats = computed(() => {
     v-if="player"
     padded
   >
+    <p class="ef-label mb-3">
+      Player stats
+    </p>
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
@@ -52,7 +89,10 @@ const advancedStats = computed(() => {
           <h3 class="ef-num text-2xl font-bold text-ink">
             {{ player.ticker }}
           </h3>
-          <RoleBadge :player="player" />
+          <RoleBadge
+            :player="player"
+            with-label
+          />
           <span
             v-if="player.partial_history"
             class="rounded-full bg-[#f6efe0] px-2 py-0.5 text-xs text-gold"
@@ -64,7 +104,7 @@ const advancedStats = computed(() => {
           {{ player.fullName || player.player || player.ticker }}
         </p>
         <p class="mt-1 text-xs text-faint">
-          {{ useAssetRole().role(player).label }}, {{ meta?.name }} cluster, sits in {{ quadrant }}
+          {{ kindLabel }} · {{ meta?.name }} cluster · sits in {{ quadrant }}
         </p>
       </div>
 
@@ -79,6 +119,14 @@ const advancedStats = computed(() => {
           MVP
         </p>
       </div>
+    </div>
+
+    <!-- Scouting note in Darwin's voice -->
+    <div class="mt-4 flex gap-2.5 rounded-xl bg-sage-soft/60 p-3.5">
+      <span class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-sage text-xs font-bold text-white">D</span>
+      <p class="text-sm leading-relaxed text-soft">
+        {{ scoutingNote }}
+      </p>
     </div>
 
     <!-- Plain stats lead -->

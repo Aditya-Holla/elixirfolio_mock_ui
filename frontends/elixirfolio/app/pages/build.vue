@@ -29,7 +29,7 @@ const views: Array<{ key: BuildView, label: string, icon: string }> = [
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <!-- Main column -->
       <div class="space-y-5">
-        <TickerSearch class="ef-reveal ef-reveal-1" />
+        <AddDraftPick class="ef-reveal ef-reveal-1" />
 
         <!-- View switcher: court is the default; the others are opt-in. -->
         <div class="flex items-center gap-1 rounded-xl border border-hairline bg-card p-1">
@@ -46,26 +46,28 @@ const views: Array<{ key: BuildView, label: string, icon: string }> = [
           </button>
         </div>
 
-        <div class="ef-reveal ef-reveal-2">
+        <!-- Player analysis sits on top; the court below it. -->
+        <PlayerAnalysisCard
+          v-if="view === 'court'"
+          class="ef-reveal ef-reveal-2"
+        />
+
+        <div class="ef-reveal ef-reveal-3">
           <PlayerCourt v-if="view === 'court'" />
           <AdvancedTable v-else-if="view === 'table'" />
           <DraftBoard v-else />
         </div>
-
-        <PlayerAnalysisCard
-          v-if="view === 'court'"
-          class="ef-reveal ef-reveal-3"
-        />
       </div>
 
       <!-- Right rail -->
       <aside class="space-y-5">
+        <InspoBoard class="ef-reveal ef-reveal-1" />
         <RosterRail class="ef-reveal ef-reveal-2" />
         <TeamBalance
           v-if="roster.hasPlayers"
           class="ef-reveal ef-reveal-3"
         />
-        <HandoffCard class="ef-reveal ef-reveal-4" />
+        <LockInCard class="ef-reveal ef-reveal-4" />
       </aside>
     </div>
   </div>

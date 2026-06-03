@@ -52,7 +52,8 @@ export function useDarwinEngine() {
         optimization_type: 'MRPO',
         benchmark: 'SPY',
         sampling_frequency: 'M',
-        rebalancing_frequency: 'M',
+        // The user's chosen rebalance cadence flows into every optimization.
+        rebalancing_frequency: riskProfile.rebalanceFrequency,
         leverage: 1,
         max_number_of_players: Math.max(1, tickers.length),
         risk_free_rate: 0.01,
