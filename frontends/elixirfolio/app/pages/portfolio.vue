@@ -310,6 +310,34 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 5) ?? [])
               <CoachActivityList :entries="recentActivity" />
             </div>
           </EfCard>
+
+          <!-- Annual review entry point (lives here, not in the nav) -->
+          <EfCard
+            padded
+            class="ef-reveal ef-reveal-4"
+          >
+            <div class="flex items-start gap-3">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sage-soft text-sage-deep">
+                <span class="i-lucide-calendar-check size-5" />
+              </span>
+              <div class="min-w-0">
+                <h2 class="font-display text-base font-bold text-ink">
+                  Annual review
+                </h2>
+                <p class="mt-0.5 text-sm leading-relaxed text-soft">
+                  Once a year, re-decide who holds a spot: cut the players that no
+                  longer earn it, promote the ones you have been watching.
+                </p>
+                <NuxtLink
+                  to="/annual-review"
+                  class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-sage-deep hover:text-sage"
+                >
+                  Start your review
+                  <span class="i-lucide-arrow-right size-4" />
+                </NuxtLink>
+              </div>
+            </div>
+          </EfCard>
         </aside>
       </div>
     </template>

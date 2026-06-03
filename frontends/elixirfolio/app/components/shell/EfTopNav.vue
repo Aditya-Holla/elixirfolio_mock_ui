@@ -7,11 +7,10 @@ const route = useRoute()
 const { user } = useAuth()
 
 const nav = [
-  { label: 'Roster', to: '/portfolio' },
-  { label: 'Inspo', to: '/inspo' },
+  { label: 'Team performance', to: '/portfolio' },
+  { label: 'Inspiration', to: '/inspo' },
   { label: 'Build your team', to: '/build' },
   { label: 'Rebalance', to: '/rebalance' },
-  { label: 'Annual review', to: '/annual-review' },
 ]
 
 const isActive = (to: string) => route.path === to || route.path.startsWith(to + '/')

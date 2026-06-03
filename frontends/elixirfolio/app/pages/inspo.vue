@@ -91,7 +91,7 @@ const scoutingLine = (key: string, ticker: string) => {
   <div class="px-8 py-6">
     <header class="mb-5">
       <h1 class="font-display text-2xl font-bold text-ink">
-        Inspo
+        Inspiration
       </h1>
       <p class="mt-1 max-w-2xl text-sm text-soft">
         Discover players to add to your team. Browse by sector, by exchange, or by a
