@@ -9,11 +9,18 @@ const hof = useHallOfFame()
 const inspo = useInspo()
 const mock = useMockAnalytics()
 
-const facet = ref<{ kind: 'all' | 'sector' | 'exchange' | 'guru', value: string }>({ kind: 'all', value: '' })
+const sectors = CLUSTER_PALETTE
+const gurus = hof.list()
+
+const facet = ref<{ kind: 'sector' | 'exchange' | 'guru', value: string }>({ kind: 'sector', value: sectors[0]!.key })
 const search = ref('')
 
-const gurus = hof.list()
-const sectors = CLUSTER_PALETTE
+// The Hall of Fame list, filtered by the search so you can find an investor by name.
+const filteredGurus = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return gurus
+  return gurus.filter(g => g.name.toLowerCase().includes(q) || g.firm.toLowerCase().includes(q))
+})
 
 // The raw {ticker, name} set for the active facet.
 const sourceList = computed<RosterTicker[]>(() => {
@@ -50,10 +57,13 @@ const items = computed(() => {
 })
 
 const selectedTicker = ref<string | null>(null)
-const selected = computed(() => items.value.find(i => i.ticker === selectedTicker.value) ?? null)
+// Always show stats for someone: the chosen player, or the top of the list.
+const selected = computed(() => items.value.find(i => i.ticker === selectedTicker.value) ?? items.value[0] ?? null)
 const pick = (ticker: string) => {
-  selectedTicker.value = selectedTicker.value === ticker ? null : ticker
+  selectedTicker.value = ticker
 }
+
+const sparkFor = (ticker: string, cagr: number) => inspo.sparkValues(ticker, cagr)
 
 const addToTeam = (ticker: string, name: string) => {
   if (roster.isOnTeam(ticker)) roster.toggleTeam(ticker)
@@ -89,7 +99,7 @@ const scoutingLine = (key: string, ticker: string) => {
       </p>
     </header>
 
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[220px_minmax(0,1fr)_340px]">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[210px_minmax(0,1fr)_400px]">
       <!-- Left: facets -->
       <aside class="space-y-5">
         <div class="flex items-center gap-2 rounded-xl border border-hairline bg-card px-3 py-2">
@@ -101,15 +111,6 @@ const scoutingLine = (key: string, ticker: string) => {
             class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           >
         </div>
-
-        <button
-          type="button"
-          class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm font-medium transition-colors"
-          :class="facet.kind === 'all' ? 'bg-sage text-white' : 'text-soft hover:bg-card-2'"
-          @click="facet = { kind: 'all', value: '' }"
-        >
-          All players
-        </button>
 
         <div>
           <p class="ef-label mb-2">
@@ -149,19 +150,28 @@ const scoutingLine = (key: string, ticker: string) => {
 
         <div>
           <p class="ef-label mb-2">
-            Gurus
+            Hall of Fame
           </p>
           <button
-            v-for="g in gurus"
+            v-for="g in filteredGurus"
             :key="g.slug"
             type="button"
-            class="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors"
+            class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors"
             :class="facet.kind === 'guru' && facet.value === g.slug ? 'bg-sage-soft text-sage-deep' : 'text-soft hover:bg-card-2'"
             @click="facet = { kind: 'guru', value: g.slug }"
           >
-            <span class="i-lucide-crown size-3.5 shrink-0 text-gold" />
-            <span class="min-w-0 truncate">{{ g.name }}</span>
+            <span class="i-lucide-trophy size-3.5 shrink-0 text-gold" />
+            <span class="min-w-0">
+              <span class="block truncate">{{ g.name }}</span>
+              <span class="block truncate text-[11px] text-faint">{{ g.firm }}</span>
+            </span>
           </button>
+          <p
+            v-if="!filteredGurus.length"
+            class="px-2 py-1 text-xs text-faint"
+          >
+            No match.
+          </p>
         </div>
       </aside>
 
@@ -255,68 +265,116 @@ const scoutingLine = (key: string, ticker: string) => {
           v-if="selected"
           padded
         >
-          <p class="ef-label mb-2">
+          <p class="ef-label mb-3">
             Player stats
           </p>
-          <div class="flex items-center gap-2">
-            <span class="ef-num text-2xl font-bold text-ink">{{ selected.ticker }}</span>
-            <RoleBadge
-              :player="selected.player"
-              with-label
-            />
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="ef-num text-3xl font-bold text-ink">{{ selected.ticker }}</span>
+                <RoleBadge
+                  :player="selected.player"
+                  with-label
+                />
+              </div>
+              <p class="mt-1 truncate text-sm text-soft">
+                {{ selected.name }}
+              </p>
+              <p class="mt-0.5 text-xs text-faint">
+                {{ selected.meta.name }} · {{ selected.exchange }}
+              </p>
+            </div>
+            <div class="shrink-0 text-center">
+              <div
+                class="flex size-16 flex-col items-center justify-center rounded-2xl"
+                :class="mvpTierClasses(selected.player.mvp_score)"
+              >
+                <span class="font-display text-2xl font-bold leading-none">{{ Math.round(selected.player.mvp_score) }}</span>
+              </div>
+              <p class="ef-label mt-1">
+                MVP
+              </p>
+            </div>
           </div>
-          <p class="mt-0.5 text-sm text-soft">
-            {{ selected.name }}
-          </p>
-          <p class="mt-0.5 text-xs text-faint">
-            {{ selected.meta.name }} · {{ selected.exchange }}
-          </p>
 
-          <div class="mt-3 flex gap-2.5 rounded-xl bg-sage-soft/60 p-3">
-            <span class="flex size-6 shrink-0 items-center justify-center rounded-lg bg-sage text-xs font-bold text-white">D</span>
+          <!-- Price + sparkline -->
+          <div class="mt-4 flex items-end justify-between gap-3">
+            <div>
+              <span class="ef-num text-2xl font-bold text-ink">{{ money(selected.price, 2) }}</span>
+              <span
+                class="ef-num ml-1 text-sm font-medium"
+                :class="selected.change >= 0 ? 'text-gain' : 'text-loss'"
+              >{{ selected.change >= 0 ? '+' : '' }}{{ pct1(selected.change) }}</span>
+            </div>
+            <div class="w-28">
+              <Sparkline
+                :values="sparkFor(selected.ticker, selected.player.cagr)"
+                :up="selected.change >= 0"
+              />
+            </div>
+          </div>
+
+          <div class="mt-4 flex gap-2.5 rounded-xl bg-sage-soft/60 p-3.5">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sage text-sm font-bold text-white">D</span>
             <p class="text-sm leading-relaxed text-soft">
               {{ scoutingLine(useAssetRole().roleKey(selected.player), selected.ticker) }}
             </p>
           </div>
 
-          <div class="mt-3 grid grid-cols-2 gap-3">
-            <div class="rounded-lg bg-card-2 p-2.5">
-              <p class="text-xs text-faint">
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
                 Offensive
               </p>
-              <p class="ef-num font-semibold text-ink">
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
                 {{ pct(selected.player.offensive_contribution) }}
               </p>
             </div>
-            <div class="rounded-lg bg-card-2 p-2.5">
-              <p class="text-xs text-faint">
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
                 Defensive
               </p>
-              <p class="ef-num font-semibold text-ink">
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
                 {{ pct(selected.player.defensive_contribution) }}
               </p>
             </div>
-            <div class="rounded-lg bg-card-2 p-2.5">
-              <p class="text-xs text-faint">
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
                 Typical year
               </p>
-              <p class="ef-num font-semibold text-ink">
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
                 {{ pct1(selected.player.cagr) }}
               </p>
             </div>
-            <div class="rounded-lg bg-card-2 p-2.5">
-              <p class="text-xs text-faint">
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
                 How far it falls
               </p>
-              <p class="ef-num font-semibold text-ink">
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
                 {{ pct1(selected.player.max_drawdown) }}
+              </p>
+            </div>
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
+                Sharpe
+              </p>
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
+                {{ dec2(selected.player.sharpe_ratio) }}
+              </p>
+            </div>
+            <div class="rounded-xl bg-card-2 p-3">
+              <p class="ef-label">
+                Coverage
+              </p>
+              <p class="ef-num mt-0.5 text-lg font-bold text-ink">
+                {{ pct(selected.player.confidence) }}
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            class="mt-4 w-full rounded-xl py-2.5 text-sm font-medium transition-colors"
+            class="mt-4 w-full rounded-xl py-3 text-[15px] font-medium transition-colors"
             :class="selected.onTeam ? 'border border-hairline bg-card text-ink hover:bg-card-2' : 'bg-sage text-white hover:bg-sage-deep'"
             @click="addToTeam(selected.ticker, selected.name)"
           >
