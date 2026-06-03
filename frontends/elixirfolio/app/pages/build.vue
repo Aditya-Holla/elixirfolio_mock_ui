@@ -1,16 +1,16 @@
 <script setup lang="ts">
-// Build your team: one workspace for the whole process. Scout candidates from any
-// source (left), review each player's stats before you commit (center, the
-// centerpiece), then assemble the lineup and watch the backtest respond (right).
+// Build your team: one workspace. A big search/add up top, the scouting board
+// (cards or court) and the backtest filling the wide main column at the bottom,
+// and the review-and-assemble rail on the right (player stats you review before
+// adding, the lineup/bench team sheet, balance, and lock-in).
 const roster = useRosterStore()
 const inspo = useInspo()
 
-const search = ref('')
-const filter = ref<{ kind: 'all' | 'theme' | 'status', value: string }>({ kind: 'all', value: '' })
+const themeFilter = ref('all')
+const statusFilter = ref('all')
 const sortBy = ref<'recent' | 'mvp' | 'name'>('recent')
 const view = ref<'cards' | 'court'>('cards')
 
-// A display card for every drafted candidate (the pool).
 const allCards = computed(() => roster.players.map((p, i) => {
   const change = inspo.mockDayChange(p.ticker)
   const review = (p.mvp_score < 52) || (!p.onTeam && p.mvp_score >= 70)
@@ -27,7 +27,7 @@ const allCards = computed(() => roster.players.map((p, i) => {
   }
 }))
 
-const themeCounts = computed(() => {
+const themeOptions = computed(() => {
   const map = new Map<string, { name: string, count: number }>()
   for (const c of allCards.value) {
     const cur = map.get(c.theme.key) ?? { name: c.theme.name, count: 0 }
@@ -40,16 +40,12 @@ const themeCounts = computed(() => {
 const counts = computed(() => ({
   tracked: allCards.value.length,
   roster: allCards.value.filter(c => c.status === 'roster').length,
-  review: allCards.value.filter(c => c.status === 'review').length,
-  tracking: allCards.value.filter(c => c.status === 'tracking').length,
 }))
 
 const filtered = computed(() => {
-  const q = search.value.trim().toUpperCase()
   let rows = allCards.value
-  if (filter.value.kind === 'theme') rows = rows.filter(c => c.theme.key === filter.value.value)
-  else if (filter.value.kind === 'status') rows = rows.filter(c => c.status === filter.value.value)
-  if (q) rows = rows.filter(c => c.player.ticker.includes(q) || (c.player.fullName || '').toUpperCase().includes(q) || c.theme.name.toUpperCase().includes(q))
+  if (themeFilter.value !== 'all') rows = rows.filter(c => c.theme.key === themeFilter.value)
+  if (statusFilter.value !== 'all') rows = rows.filter(c => c.status === statusFilter.value)
   const sorted = [...rows]
   if (sortBy.value === 'mvp') sorted.sort((a, b) => b.player.mvp_score - a.player.mvp_score)
   else if (sortBy.value === 'name') sorted.sort((a, b) => a.player.ticker.localeCompare(b.player.ticker))
@@ -90,88 +86,54 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
             On team
           </p>
         </div>
-        <span class="hidden items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-xs font-medium text-sage-deep sm:flex">
-          <span class="size-1.5 rounded-full bg-sage" />
-          Next annual cuts in 142 days
-        </span>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[300px_minmax(0,1fr)_360px]">
-      <!-- Left: add from any source + filters -->
-      <aside class="space-y-5">
-        <AddDraftPick />
+    <!-- Add players: big and prominent, full width -->
+    <AddDraftPick class="mb-6" />
 
-        <div class="flex items-center gap-2 rounded-xl border border-hairline bg-card px-3 py-2">
-          <span class="i-lucide-search size-4 text-faint" />
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Search ticker or theme..."
-            class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
-          >
-        </div>
-
-        <div v-if="roster.hasPlayers">
-          <p class="ef-label mb-2">
-            Themes
-          </p>
-          <button
-            type="button"
-            class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors"
-            :class="filter.kind === 'all' ? 'bg-sage text-white' : 'text-soft hover:bg-card-2'"
-            @click="filter = { kind: 'all', value: '' }"
-          >
-            All scouted
-            <span class="ef-num text-xs">{{ counts.tracked }}</span>
-          </button>
-          <button
-            v-for="t in themeCounts"
-            :key="t.key"
-            type="button"
-            class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors"
-            :class="filter.kind === 'theme' && filter.value === t.key ? 'bg-sage-soft text-sage-deep' : 'text-soft hover:bg-card-2'"
-            @click="filter = { kind: 'theme', value: t.key }"
-          >
-            {{ t.name }}
-            <span class="ef-num text-xs text-faint">{{ t.count }}</span>
-          </button>
-
-          <p class="ef-label mb-2 mt-4">
-            Status
-          </p>
-          <button
-            v-for="s in [{ k: 'roster', l: 'On the team', c: counts.roster }, { k: 'review', l: 'Worth a look', c: counts.review }, { k: 'tracking', l: 'Just tracking', c: counts.tracking }]"
-            :key="s.k"
-            type="button"
-            class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors"
-            :class="filter.kind === 'status' && filter.value === s.k ? 'bg-sage-soft text-sage-deep' : 'text-soft hover:bg-card-2'"
-            @click="filter = { kind: 'status', value: s.k }"
-          >
-            {{ s.l }}
-            <span class="ef-num text-xs text-faint">{{ s.c }}</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Center: review stats (centerpiece) + scouting board -->
-      <div class="space-y-5">
-        <!-- The scouting report: review before you add -->
-        <div>
-          <p class="ef-label mb-1.5">
-            Scouting report
-          </p>
-          <PlayerAnalysisCard />
-        </div>
-
-        <!-- Scouting board -->
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <!-- Main column: scouting board + backtest at the bottom -->
+      <div class="space-y-6">
         <div>
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-lg font-bold text-ink">
               Your scouting board
               <span class="ml-1 text-sm font-normal text-faint">{{ filtered.length }} scouted</span>
             </h2>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                v-model="themeFilter"
+                class="rounded-lg border border-hairline bg-card px-2.5 py-1.5 text-sm text-soft outline-none"
+              >
+                <option value="all">
+                  All themes
+                </option>
+                <option
+                  v-for="t in themeOptions"
+                  :key="t.key"
+                  :value="t.key"
+                >
+                  {{ t.name }} ({{ t.count }})
+                </option>
+              </select>
+              <select
+                v-model="statusFilter"
+                class="rounded-lg border border-hairline bg-card px-2.5 py-1.5 text-sm text-soft outline-none"
+              >
+                <option value="all">
+                  Any status
+                </option>
+                <option value="roster">
+                  On the team
+                </option>
+                <option value="tracking">
+                  Just tracking
+                </option>
+                <option value="review">
+                  Worth a look
+                </option>
+              </select>
               <div class="flex gap-1 rounded-lg border border-hairline bg-card p-1">
                 <button
                   v-for="v in ['cards', 'court']"
@@ -205,12 +167,12 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
           <!-- Empty -->
           <div
             v-if="!roster.hasPlayers"
-            class="rounded-2xl border border-dashed border-hairline py-16 text-center"
+            class="rounded-2xl border border-dashed border-hairline py-20 text-center"
           >
-            <span class="i-lucide-radar mx-auto size-7 text-faint" />
-            <p class="mt-3 text-sm text-soft">
-              Your scouting board is empty. Add players from any source on the left:
-              a guru's 13F filing, a strategy ETF, a watchlist, or by hand.
+            <span class="i-lucide-radar mx-auto size-8 text-faint" />
+            <p class="mx-auto mt-3 max-w-md text-sm text-soft">
+              Your scouting board is empty. Add players from any source above: a
+              guru's 13F filing, a strategy ETF, a watchlist, or by hand.
             </p>
           </div>
 
@@ -229,7 +191,7 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
           </div>
           <div
             v-else
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3"
           >
             <button
               v-for="c in filtered"
@@ -275,18 +237,26 @@ const openCard = (ticker: string) => roster.select(roster.selected === ticker ? 
                 <span class="text-xs text-soft">Rating <span class="font-bold text-ink">{{ c.rating }}</span></span>
               </div>
               <p class="mt-2 text-center text-[11px] font-medium text-sage-deep">
-                {{ roster.selected === c.player.ticker ? 'Reviewing above' : 'Click to review stats' }}
+                {{ roster.selected === c.player.ticker ? 'Reviewing in the report' : 'Click to review stats' }}
               </p>
             </button>
           </div>
         </div>
+
+        <!-- Backtest: bigger, at the bottom with the board -->
+        <BacktestPanel v-if="roster.hasTeam" />
       </div>
 
-      <!-- Right: your team -->
+      <!-- Right: review + assemble -->
       <aside class="space-y-5">
+        <div>
+          <p class="ef-label mb-1.5">
+            Scouting report
+          </p>
+          <PlayerAnalysisCard />
+        </div>
         <TeamSheet />
         <TeamBalance v-if="roster.hasTeam" />
-        <BacktestPanel v-if="roster.hasTeam" />
         <LockInCard />
       </aside>
     </div>
