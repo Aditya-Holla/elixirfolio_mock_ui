@@ -28,19 +28,8 @@ const sourceGroups: Array<{ group: string, items: Array<{ key: SourceKey, label:
   },
 ]
 
-const SOURCE_LABEL: Record<SourceKey, string> = {
-  gurus: 'Gurus', committee: 'Guru Committee', etfs: 'ETFs as Gurus',
-  curated: 'Curated Watchlists', mylists: 'My Lists', manual: 'Manual Tickers',
-}
-
 const source = ref<SourceKey>('manual')
-const menuOpen = ref(false)
 const collapsed = ref(false)
-
-const choose = (key: SourceKey) => {
-  source.value = key
-  menuOpen.value = false
-}
 
 // Gurus (13F filings).
 const guruSlug = ref(hof.list()[0]!.slug)
@@ -101,7 +90,8 @@ const addAll = (items: Array<{ ticker: string, name: string }>) => roster.addMan
     </button>
 
     <div v-show="!collapsed">
-      <!-- Source selector -->
+      <!-- Source selector. A native select for rock-solid behavior across
+           browsers; grouped into Sources and Watchlists. -->
       <p class="ef-label mt-4">
         Source type
       </p>
@@ -110,53 +100,25 @@ const addAll = (items: Array<{ ticker: string, name: string }>) => roster.addMan
           <span class="i-lucide-hash size-5" />
         </span>
         <div class="relative flex-1">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between rounded-lg border bg-card px-3.5 py-2.5 text-left text-[15px] text-ink transition-colors"
-            :class="menuOpen ? 'border-sage' : 'border-hairline hover:border-sage/50'"
-            @click="menuOpen = !menuOpen"
+          <select
+            v-model="source"
+            class="w-full cursor-pointer appearance-none rounded-lg border border-hairline bg-card px-3.5 py-2.5 pr-10 text-[15px] text-ink outline-none focus:border-sage"
           >
-            {{ SOURCE_LABEL[source] }}
-            <span
-              class="i-lucide-chevron-down size-4 text-faint transition-transform"
-              :class="{ 'rotate-180': menuOpen }"
-            />
-          </button>
-
-          <!-- click-outside backdrop -->
-          <div
-            v-if="menuOpen"
-            class="fixed inset-0 z-40"
-            @click="menuOpen = false"
-          />
-
-          <div
-            v-if="menuOpen"
-            class="absolute inset-x-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-hairline bg-card py-1.5 shadow-xl"
-          >
-            <template
+            <optgroup
               v-for="grp in sourceGroups"
               :key="grp.group"
+              :label="grp.group"
             >
-              <p class="ef-label px-4 pb-1 pt-2">
-                {{ grp.group }}
-              </p>
-              <button
+              <option
                 v-for="item in grp.items"
                 :key="item.key"
-                type="button"
-                class="flex w-full items-center justify-between px-4 py-2.5 text-left text-[15px] transition-colors"
-                :class="source === item.key ? 'bg-sage-soft font-medium text-sage-deep' : 'text-ink hover:bg-card-2'"
-                @click="choose(item.key)"
+                :value="item.key"
               >
                 {{ item.label }}
-                <span
-                  v-if="source === item.key"
-                  class="i-lucide-check size-4 text-sage"
-                />
-              </button>
-            </template>
-          </div>
+              </option>
+            </optgroup>
+          </select>
+          <span class="i-lucide-chevron-down pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
         </div>
       </div>
 
