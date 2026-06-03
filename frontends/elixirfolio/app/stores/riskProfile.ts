@@ -63,12 +63,11 @@ export const RISK_PROFILES: RiskProfileTier[] = [
 
 const DEFAULT_LEVEL = 'balanced'
 
-// The rebalance cadences offered in the build tab. Value is the engine's
-// single-character rebalancing_frequency code.
+// How often Darwin's engine automatically rebalances the portfolio to current
+// market conditions. Value is the engine's single-character rebalancing_frequency.
 export const REBALANCE_OPTIONS = [
-  { value: 'M', label: 'Monthly', note: 'Darwin tunes weights every month.' },
-  { value: 'Q', label: 'Quarterly', note: 'A lighter touch, four times a year.' },
-  { value: 'A', label: 'Annually', note: 'Set it and review once a year.' },
+  { value: 'M', label: 'Monthly', note: 'Darwin re-optimizes every month.' },
+  { value: 'Q', label: 'Quarterly', note: 'Darwin re-optimizes every quarter.' },
 ]
 
 interface PersistedProfile {

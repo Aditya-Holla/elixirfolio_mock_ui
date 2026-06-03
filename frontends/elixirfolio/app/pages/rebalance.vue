@@ -1,28 +1,18 @@
 <script setup lang="ts">
-// Rebalance: a countdown to the next tune-up and the exact trades Darwin wants to
-// place this cycle. Darwin proposes, you confirm. Trades route to your linked
-// brokerage to place (stubbed for this build, no orders are sent).
+// Rebalance: every month or quarter, Darwin's engine goes in and re-optimizes the
+// portfolio for current market conditions, bounded by your risk profile. This is
+// automatic, not a to-do list. The page shows when the next rebalance runs, what
+// Darwin plans to change, and the engine's track record.
 import { REBALANCE_OPTIONS } from '~/stores/riskProfile'
 
 const portfolio = usePortfolioStore()
 const riskProfile = useRiskProfileStore()
 
 const model = computed(() => portfolio.model)
-const trades = computed(() => model.value?.trades ?? [])
-
+const adjustments = computed(() => model.value?.trades ?? [])
 const cadence = computed(() => REBALANCE_OPTIONS.find(o => o.value === riskProfile.rebalanceFrequency) ?? REBALANCE_OPTIONS[0]!)
 
-// Per-trade decision state.
-const skipped = ref<Set<string>>(new Set())
-const toggleSkip = (ticker: string) => {
-  const next = new Set(skipped.value)
-  if (next.has(ticker)) next.delete(ticker)
-  else next.add(ticker)
-  skipped.value = next
-}
-const accepted = computed(() => trades.value.filter(t => !skipped.value.has(t.ticker)))
-
-// Live countdown to the next rebalance date, based on the cadence.
+// Live countdown to the next automatic rebalance.
 const now = ref(new Date())
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
@@ -36,7 +26,6 @@ const nextDate = computed(() => {
   const d = now.value
   const y = d.getFullYear()
   const m = d.getMonth()
-  if (riskProfile.rebalanceFrequency === 'A') return new Date(y + 1, 0, 1)
   if (riskProfile.rebalanceFrequency === 'Q') return new Date(y, Math.floor(m / 3) * 3 + 3, 1)
   return new Date(y, m + 1, 1)
 })
@@ -46,25 +35,44 @@ const nextDateLabel = computed(() => `${MONTHS[nextDate.value.getMonth()]} ${nex
 
 const remaining = computed(() => {
   const ms = Math.max(0, nextDate.value.getTime() - now.value.getTime())
-  const days = Math.floor(ms / 86400000)
-  const hours = Math.floor((ms % 86400000) / 3600000)
-  const mins = Math.floor((ms % 3600000) / 60000)
-  const secs = Math.floor((ms % 60000) / 1000)
-  return { days, hours, mins, secs }
+  return {
+    days: Math.floor(ms / 86400000),
+    hours: Math.floor((ms % 86400000) / 3600000),
+    mins: Math.floor((ms % 3600000) / 60000),
+    secs: Math.floor((ms % 60000) / 1000),
+  }
 })
 </script>
 
 <template>
   <div class="px-8 py-8">
-    <header class="mb-6">
-      <h1 class="font-display text-3xl font-bold text-ink">
-        {{ cadence.label }} rebalance
-      </h1>
-      <p class="mt-1.5 max-w-2xl text-soft">
-        Darwin re-checks your team {{ cadence.label.toLowerCase() }} and proposes the
-        trades to keep it sized right and inside your limit. You confirm, your
-        brokerage places them.
-      </p>
+    <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-display text-3xl font-bold text-ink">
+          Rebalance
+        </h1>
+        <p class="mt-1.5 max-w-2xl text-soft">
+          Every {{ cadence.label.toLowerCase().replace('ly', '') }}, Darwin's engine goes in
+          and re-optimizes your portfolio for current market conditions, bounded by your
+          risk profile. It happens automatically. You do not place a thing.
+        </p>
+      </div>
+      <!-- Cadence: monthly or quarterly -->
+      <div class="flex items-center gap-2">
+        <span class="ef-label">Cadence</span>
+        <div class="flex gap-1 rounded-lg border border-hairline bg-card p-1">
+          <button
+            v-for="opt in REBALANCE_OPTIONS"
+            :key="opt.value"
+            type="button"
+            class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+            :class="riskProfile.rebalanceFrequency === opt.value ? 'bg-sage text-white' : 'text-soft hover:text-ink'"
+            @click="riskProfile.rebalanceFrequency = opt.value"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </div>
     </header>
 
     <!-- No team -->
@@ -79,7 +87,7 @@ const remaining = computed(() => {
           No team to rebalance yet
         </h2>
         <p class="mt-1.5 max-w-sm text-soft">
-          Lock in a team and Darwin will start proposing tune-ups here on your cadence.
+          Lock in a team and Darwin starts rebalancing it on your cadence.
         </p>
         <UButton
           to="/build"
@@ -95,7 +103,6 @@ const remaining = computed(() => {
       v-else
       class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
     >
-      <!-- Trades to place -->
       <div class="space-y-6">
         <!-- Countdown -->
         <EfCard
@@ -106,10 +113,10 @@ const remaining = computed(() => {
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p class="ef-label text-white/50">
-                Next {{ cadence.label.toLowerCase() }} rebalance
+                Darwin's next rebalance
               </p>
               <p class="mt-1 text-sm text-white/70">
-                {{ nextDateLabel }}
+                {{ nextDateLabel }} · runs automatically
               </p>
             </div>
             <div class="flex items-end gap-3">
@@ -144,28 +151,29 @@ const remaining = computed(() => {
           </div>
         </EfCard>
 
-        <!-- Trades -->
+        <!-- Planned adjustments -->
         <EfCard
           padded
           class="ef-reveal ef-reveal-2"
         >
-          <div class="mb-3 flex items-center justify-between">
+          <div class="mb-1 flex items-center justify-between">
             <h2 class="font-display text-lg font-bold text-ink">
-              Trades to place
-              <span class="ml-1 text-sm font-normal text-faint">{{ trades.length }} proposed</span>
+              What Darwin will adjust
+              <span class="ml-1 text-sm font-normal text-faint">{{ adjustments.length }} change{{ adjustments.length === 1 ? '' : 's' }}</span>
             </h2>
-            <span
-              v-if="model.derived"
-              class="ef-label"
-            >Proposed</span>
+            <span class="ef-label">Preview</span>
           </div>
+          <p class="mb-3 text-sm text-soft">
+            How the engine plans to reweight your team for current conditions at the
+            next rebalance. Darwin applies these for you.
+          </p>
 
           <div
-            v-if="!trades.length"
+            v-if="!adjustments.length"
             class="py-8 text-center text-sm text-soft"
           >
-            No changes this cycle. Your team is sized about right. Darwin will check
-            again at the next rebalance.
+            Nothing to change right now. Your team is sized about right for current
+            conditions. Darwin will re-check at the next rebalance.
           </div>
 
           <ul
@@ -173,10 +181,10 @@ const remaining = computed(() => {
             class="space-y-2.5"
           >
             <li
-              v-for="t in trades"
+              v-for="t in adjustments"
               :key="t.ticker"
-              class="rounded-xl border p-3.5 transition-colors"
-              :class="skipped.has(t.ticker) ? 'border-hairline opacity-50' : t.action === 'Trim' ? 'border-loss/30' : 'border-sage/30'"
+              class="rounded-xl border p-3.5"
+              :class="t.action === 'Trim' ? 'border-loss/30' : 'border-sage/30'"
             >
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -187,19 +195,7 @@ const remaining = computed(() => {
                   <span class="ef-num font-bold text-ink">{{ t.ticker }}</span>
                   <span class="ef-num text-sm text-soft">{{ pct1(t.fromWeight) }} → {{ pct1(t.toWeight) }}</span>
                 </div>
-                <div class="flex items-center gap-3">
-                  <span
-                    class="ef-num text-sm font-semibold"
-                    :class="t.deltaValue >= 0 ? 'text-gain' : 'text-loss'"
-                  >{{ t.deltaValue >= 0 ? '+' : '' }}{{ money(t.deltaValue) }}</span>
-                  <button
-                    type="button"
-                    class="text-xs text-faint hover:text-ink"
-                    @click="toggleSkip(t.ticker)"
-                  >
-                    {{ skipped.has(t.ticker) ? 'Include' : 'Skip' }}
-                  </button>
-                </div>
+                <span class="ef-label">auto</span>
               </div>
               <p class="mt-1.5 text-sm leading-relaxed text-soft">
                 {{ t.reason }}
@@ -207,21 +203,11 @@ const remaining = computed(() => {
             </li>
           </ul>
 
-          <div
-            v-if="trades.length"
-            class="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-4"
-          >
-            <p class="text-xs text-faint">
-              Est. taxes: $0 · trades settle T+1 · placed through your linked brokerage
-            </p>
-            <UButton
-              to="/settings"
-              color="primary"
-              :disabled="!accepted.length"
-            >
-              Place {{ accepted.length }} trade{{ accepted.length === 1 ? '' : 's' }}
-            </UButton>
-          </div>
+          <p class="mt-4 border-t border-hairline pt-3 text-xs leading-relaxed text-faint">
+            Darwin runs the rebalance on {{ nextDateLabel }} and applies these
+            automatically, always inside your {{ riskProfile.profile.label }} risk
+            profile. You will see each move in your activity afterward.
+          </p>
         </EfCard>
       </div>
 
@@ -241,7 +227,7 @@ const remaining = computed(() => {
             <span class="ef-num text-3xl font-bold text-loss">{{ model.coachRecord.losses }}</span>
           </div>
           <p class="ef-label mt-1">
-            Winning calls, losing calls
+            Winning rebalances, losing
           </p>
           <div class="mt-4 grid grid-cols-2 gap-3 border-t border-hairline pt-3">
             <div>

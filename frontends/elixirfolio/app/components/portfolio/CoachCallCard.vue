@@ -50,22 +50,13 @@ defineProps<{ call: CoachCall }>()
       {{ call.reasons[0] }}
     </p>
 
-    <div class="mt-4 flex items-center gap-2">
-      <UButton
-        to="/rebalance"
-        color="primary"
-        class="flex-1 justify-center"
-      >
-        Review trade
-      </UButton>
-      <UButton
-        to="/rebalance"
-        color="neutral"
-        variant="outline"
-        class="justify-center"
-      >
-        Skip
-      </UButton>
-    </div>
+    <UButton
+      to="/rebalance"
+      color="primary"
+      block
+      class="mt-4 justify-center"
+    >
+      See the rebalance plan
+    </UButton>
   </EfCard>
 </template>
