@@ -31,6 +31,16 @@ const sourceGroups: Array<{ group: string, items: Array<{ key: SourceKey, label:
 const source = ref<SourceKey>('manual')
 const collapsed = ref(false)
 
+// A meaningful icon per source, shown in the selector tile.
+const SOURCE_ICON: Record<SourceKey, string> = {
+  gurus: 'i-lucide-crown',
+  committee: 'i-lucide-users',
+  etfs: 'i-lucide-layers',
+  curated: 'i-lucide-list-checks',
+  mylists: 'i-lucide-bookmark',
+  manual: 'i-lucide-search',
+}
+
 // Gurus (13F filings).
 const guruSlug = ref(hof.list()[0]!.slug)
 const guru = computed(() => hof.get(guruSlug.value)!)
@@ -96,8 +106,8 @@ const addAll = (items: Array<{ ticker: string, name: string }>) => roster.addMan
         Source type
       </p>
       <div class="mt-1.5 flex items-center gap-2">
-        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sage text-white">
-          <span class="i-lucide-hash size-5" />
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-card-2 text-sage-deep">
+          <span :class="[SOURCE_ICON[source], 'size-5']" />
         </span>
         <div class="relative flex-1">
           <select

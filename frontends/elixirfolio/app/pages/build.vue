@@ -1,16 +1,17 @@
 <script setup lang="ts">
-// The draft room. Search and add players, read their analysis on the court, set
-// the roster, and hand the team to Darwin. The court is the default view; the
-// advanced table and draft board sit behind the view switcher (phase 6).
+// The draft room. Add players from any source, scout and manage them on the
+// board or the court, watch the live backtest, set the rebalance cadence, then
+// lock the team in. The court is the default view; the board (scout + roster in
+// one) and the analytics table sit behind the view switcher.
 const roster = useRosterStore()
 
-type BuildView = 'court' | 'table' | 'board'
+type BuildView = 'court' | 'board' | 'table'
 const view = ref<BuildView>('court')
 
 const views: Array<{ key: BuildView, label: string, icon: string }> = [
   { key: 'court', label: 'Court', icon: 'i-lucide-scatter-chart' },
+  { key: 'board', label: 'Board', icon: 'i-lucide-layout-grid' },
   { key: 'table', label: 'Table', icon: 'i-lucide-table' },
-  { key: 'board', label: 'Draft board', icon: 'i-lucide-layout-grid' },
 ]
 </script>
 
@@ -54,19 +55,25 @@ const views: Array<{ key: BuildView, label: string, icon: string }> = [
 
         <div class="ef-reveal ef-reveal-3">
           <PlayerCourt v-if="view === 'court'" />
-          <AdvancedTable v-else-if="view === 'table'" />
-          <DraftBoard v-else />
+          <TeamBoard v-else-if="view === 'board'" />
+          <AdvancedTable v-else />
         </div>
+
+        <!-- Live backtest: the spot people use to swap teammates. -->
+        <BacktestPanel
+          v-if="roster.hasPlayers"
+          class="ef-reveal ef-reveal-4"
+        />
       </div>
 
       <!-- Right rail -->
       <aside class="space-y-5">
-        <InspoBoard class="ef-reveal ef-reveal-1" />
-        <RosterRail class="ef-reveal ef-reveal-2" />
+        <RosterRail class="ef-reveal ef-reveal-1" />
         <TeamBalance
           v-if="roster.hasPlayers"
-          class="ef-reveal ef-reveal-3"
+          class="ef-reveal ef-reveal-2"
         />
+        <RebalanceCadence class="ef-reveal ef-reveal-3" />
         <LockInCard class="ef-reveal ef-reveal-4" />
       </aside>
     </div>
