@@ -20,7 +20,7 @@ const rows = computed(() => {
 <template>
   <EfCard padded>
     <div class="flex items-center justify-between">
-      <h3 class="font-display text-lg font-medium text-ink">
+      <h3 class="font-display text-lg font-bold text-ink">
         Your roster
       </h3>
       <span class="text-xs text-faint">{{ roster.tickers.length }} drafted</span>
@@ -53,7 +53,7 @@ const rows = computed(() => {
               :style="{ backgroundColor: clusterColor(row.player!.cluster_label) }"
             />
             <span class="min-w-0">
-              <span class="font-medium text-ink">{{ row.player!.ticker }}</span>
+              <span class="ef-num font-semibold text-ink">{{ row.player!.ticker }}</span>
               <span
                 v-if="row.player!.isExcluded"
                 class="ml-1.5 text-[11px] text-faint"
@@ -61,11 +61,14 @@ const rows = computed(() => {
               <span class="block truncate text-xs text-faint">{{ row.player!.fullName }}</span>
             </span>
           </span>
-          <span
-            class="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium"
-            :class="mvpTierClasses(row.player!.mvp_score)"
-          >
-            {{ Math.round(row.player!.mvp_score) }}
+          <span class="flex shrink-0 items-center gap-2">
+            <RoleBadge :player="row.player!" />
+            <span
+              class="ef-num rounded-md px-2 py-0.5 text-xs font-medium"
+              :class="mvpTierClasses(row.player!.mvp_score)"
+            >
+              {{ Math.round(row.player!.mvp_score) }}
+            </span>
           </span>
         </button>
       </li>

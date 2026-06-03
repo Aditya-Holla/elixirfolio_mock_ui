@@ -49,9 +49,10 @@ const advancedStats = computed(() => {
             class="size-3 rounded-full"
             :style="{ backgroundColor: meta?.color }"
           />
-          <h3 class="font-display text-2xl font-medium text-ink">
+          <h3 class="ef-num text-2xl font-bold text-ink">
             {{ player.ticker }}
           </h3>
+          <RoleBadge :player="player" />
           <span
             v-if="player.partial_history"
             class="rounded-full bg-[#f6efe0] px-2 py-0.5 text-xs text-gold"
@@ -63,7 +64,7 @@ const advancedStats = computed(() => {
           {{ player.fullName || player.player || player.ticker }}
         </p>
         <p class="mt-1 text-xs text-faint">
-          {{ meta?.name }} cluster, sits in {{ quadrant }}
+          {{ useAssetRole().role(player).label }}, {{ meta?.name }} cluster, sits in {{ quadrant }}
         </p>
       </div>
 

@@ -42,7 +42,7 @@ const balanceNote = computed(() => {
 
 <template>
   <EfCard padded>
-    <h3 class="font-display text-lg font-medium text-ink">
+    <h3 class="font-display text-lg font-bold text-ink">
       Team balance
     </h3>
 

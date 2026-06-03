@@ -73,7 +73,7 @@ const sliderModel = computed({
     <template v-else>
       <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="font-display text-lg font-medium text-ink">
+          <h2 class="font-display text-lg font-bold text-ink">
             Draft board
           </h2>
           <p class="mt-0.5 text-sm text-soft">

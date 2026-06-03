@@ -71,8 +71,8 @@ export default defineNuxtConfig({
   },
   googleFonts: {
     families: {
-      'Fraunces': [400, 500, 600],
-      'Hanken Grotesk': [400, 500, 600],
+      'Inter': [400, 500, 600, 700, 800],
+      'IBM Plex Mono': [400, 500, 600],
     },
   },
   icon: {

@@ -55,7 +55,7 @@ const addCherryPicked = () => {
       <!-- Holdings -->
       <div>
         <header class="mb-5">
-          <h1 class="font-display text-3xl font-medium text-ink">
+          <h1 class="font-display text-3xl font-bold text-ink">
             {{ investor.name }}
           </h1>
           <p class="text-soft">
@@ -68,7 +68,7 @@ const addCherryPicked = () => {
 
         <EfCard padded>
           <div class="mb-3 flex items-center justify-between">
-            <h2 class="font-display text-lg font-medium text-ink">
+            <h2 class="font-display text-lg font-bold text-ink">
               Top holdings
             </h2>
             <span class="text-xs text-faint">{{ picked.size }} selected</span>
@@ -115,7 +115,7 @@ const addCherryPicked = () => {
       <!-- Actions -->
       <aside class="space-y-4">
         <EfCard padded>
-          <h3 class="font-display text-lg font-medium text-ink">
+          <h3 class="font-display text-lg font-bold text-ink">
             Add to your team
           </h3>
           <p class="mt-1 text-sm text-soft">

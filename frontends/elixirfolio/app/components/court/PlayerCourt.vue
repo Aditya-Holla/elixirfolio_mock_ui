@@ -27,7 +27,7 @@ const onPointClick = (ticker: string) => roster.select(ticker)
   <EfCard padded>
     <div class="mb-4 flex items-start justify-between gap-4">
       <div>
-        <h2 class="font-display text-xl font-medium text-ink">
+        <h2 class="font-display text-xl font-bold text-ink">
           The court
         </h2>
         <p class="mt-1 text-sm text-soft">

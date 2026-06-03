@@ -9,7 +9,7 @@ const model = computed(() => portfolio.model)
 <template>
   <div class="px-8 py-8">
     <header class="mb-6">
-      <h1 class="font-display text-3xl font-medium text-ink">
+      <h1 class="font-display text-3xl font-bold text-ink">
         Coach activity
       </h1>
       <p class="mt-1.5 max-w-xl text-soft">

@@ -88,7 +88,7 @@ const addSelected = () => {
 <template>
   <EfCard padded>
     <div class="mb-3 flex items-center justify-between gap-3">
-      <h2 class="font-display text-lg font-medium text-ink">
+      <h2 class="font-display text-lg font-bold text-ink">
         All the numbers
       </h2>
       <div
@@ -171,11 +171,12 @@ const addSelected = () => {
             <td class="p-2">
               <button
                 type="button"
-                class="flex items-center gap-1.5 font-medium text-ink"
+                class="flex items-center gap-1.5 text-ink"
                 :class="{ 'line-through': p.isExcluded }"
                 @click="roster.select(p.ticker)"
               >
-                {{ p.ticker }}
+                <span class="ef-num font-semibold">{{ p.ticker }}</span>
+                <RoleBadge :player="p" />
                 <span
                   v-if="p.partial_history"
                   class="text-gold"

@@ -8,7 +8,7 @@ const investors = list()
 <template>
   <div class="px-8 py-8">
     <header class="mb-6">
-      <h1 class="font-display text-3xl font-medium text-ink">
+      <h1 class="font-display text-3xl font-bold text-ink">
         Hall of Fame
       </h1>
       <p class="mt-1.5 max-w-2xl text-soft">
@@ -31,7 +31,7 @@ const investors = list()
         >
           <div class="flex items-start justify-between">
             <div>
-              <h2 class="font-display text-xl font-medium text-ink">
+              <h2 class="font-display text-xl font-bold text-ink">
                 {{ inv.name }}
               </h2>
               <p class="text-sm text-soft">

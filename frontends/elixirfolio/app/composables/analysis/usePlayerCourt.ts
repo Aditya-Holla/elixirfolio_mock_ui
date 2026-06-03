@@ -39,7 +39,7 @@ export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, excludedTick
         y: pts.map(p => p.y),
         text: pts.map(p => p.ticker),
         textposition: 'top center',
-        textfont: { color: '#17251b', size: 11, family: 'Hanken Grotesk, sans-serif' },
+        textfont: { color: '#17251b', size: 11, family: 'Inter, sans-serif' },
         mode: 'markers+text',
         name: meta.name,
         type: 'scatter',
@@ -67,7 +67,7 @@ export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, excludedTick
           + 'Offensive: %{y:.0%}<br>'
           + 'Coverage: %{customdata[1]:.0f}%<br>'
           + 'MVP: %{customdata[0]:.0f}<extra></extra>',
-        hoverlabel: { bgcolor: '#1b2e21', font: { color: '#ffffff', family: 'Hanken Grotesk, sans-serif' }, bordercolor: '#1b2e21' },
+        hoverlabel: { bgcolor: '#1b2e21', font: { color: '#ffffff', family: 'Inter, sans-serif' }, bordercolor: '#1b2e21' },
       }
     })
 
@@ -80,7 +80,7 @@ export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, excludedTick
       showarrow: false,
       xanchor: 'center',
       yanchor: 'middle',
-      font: { color: '#8a9889', size: 13, family: 'Fraunces, serif' },
+      font: { color: '#8a9889', size: 13, family: 'Inter, sans-serif' },
       opacity: 0.8,
     }))
 
@@ -89,7 +89,7 @@ export function usePlayerCourt(bundle: Ref<AnalyticsBundle | null>, excludedTick
       layout: {
         height: 520,
         margin: { l: 64, r: 24, t: 24, b: 76 },
-        font: { family: 'Hanken Grotesk, sans-serif', color: '#5a6b5c' },
+        font: { family: 'Inter, sans-serif', color: '#5a6b5c' },
         xaxis: {
           title: { text: 'Defensive, cushions losses', font: { size: 13, color: '#5a6b5c' } },
           range: [-0.02, 1.06],

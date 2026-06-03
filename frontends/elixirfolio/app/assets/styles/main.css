@@ -4,43 +4,49 @@
 @source "../../../app";
 
 /*
- * ElixirFolio design system. Editorial meets fintech: refined, calm, premium
- * but approachable. Tokens map directly to section 8 of the brief. Defining
- * them under @theme makes them available as Tailwind utilities, e.g.
- * bg-paper, text-ink, border-hairline, bg-sage-soft.
+ * ElixirFolio design system, v0.6.
+ * Bright fintech: clean white surfaces on a cool light-gray field, a confident
+ * emerald green, dark-navy depth, a grotesk display (Inter) paired with a
+ * monospace for labels, stats, and tickers (IBM Plex Mono). Tokens are exposed
+ * as Tailwind utilities, e.g. bg-paper, text-ink, bg-sage, border-hairline.
+ *
+ * Token names are kept stable from earlier iterations so components do not need
+ * to change class names; only the values move to the v0.6 palette. So
+ * "forest" now means the dark-navy surface, and "sage" means the brand green.
  */
 @theme {
-    --font-display: "Fraunces", ui-serif, Georgia, serif;
-    --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 
     /* Text */
-    --color-ink: #17251b;
-    --color-soft: #5a6b5c;
-    --color-faint: #8a9889;
+    --color-ink: #0d1b2a;
+    --color-soft: #5a6b7b;
+    --color-faint: #8a97a4;
 
     /* Surfaces */
-    --color-paper: #f2f1e8;
+    --color-paper: #eef1f3;
     --color-card: #ffffff;
-    --color-card-2: #fbfbf6;
+    --color-card-2: #f7f9fa;
 
-    /* Dark surfaces */
-    --color-forest: #1b2e21;
-    --color-forest-2: #26402e;
+    /* Dark surfaces (top bars, dark CTAs, admin chrome) */
+    --color-forest: #0e1a2b;
+    --color-forest-2: #1b2a3d;
 
-    /* Accents */
-    --color-sage: #7c9b75;
-    --color-sage-deep: #557a51;
-    --color-sage-soft: #e7ede2;
+    /* Brand green */
+    --color-sage: #18a558;
+    --color-sage-deep: #11823f;
+    --color-sage-soft: #e6f4ea;
 
     /* Roles */
     --color-gold: #b3923f;
-    --color-loss: #bb4a38;
-    --color-gain: #4f7d4a;
+    --color-loss: #e0392b;
+    --color-gain: #15924e;
 
     /* Hairlines */
-    --color-hairline: #e0e0d4;
+    --color-hairline: #e4e8ec;
 
-    --radius-card: 14px;
+    --radius-card: 16px;
 }
 
 :root {
@@ -52,11 +58,28 @@ body {
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    letter-spacing: 0.1px;
 }
 
 h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+/* Monospace caption label: uppercase, tracked, faint. Matches the v0.6 small
+ * caps used for stat labels, step markers, and nav meta. */
+.ef-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    color: var(--color-faint);
+}
+
+/* Tabular monospace numbers (prices, percentages). */
+.ef-num {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1;
 }
 
 /* One restrained page-load reveal: a staggered fade-up on cards. */

@@ -26,7 +26,7 @@ const trackPct = computed(() => ((value.value - 5) / 35) * 100)
   <div>
     <div class="flex items-baseline justify-between">
       <div>
-        <p class="font-display text-4xl font-medium text-ink">
+        <p class="font-display text-4xl font-bold text-ink">
           -{{ value }}%
         </p>
         <p class="mt-1 text-sm text-soft">

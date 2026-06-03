@@ -69,7 +69,7 @@ const skipForNow = () => {
       v-if="step === 0"
       class="ef-reveal text-center"
     >
-      <h1 class="font-display text-4xl font-medium leading-tight text-ink">
+      <h1 class="font-display text-4xl font-bold leading-tight text-ink">
         Most people do not lose to bad picks.
       </h1>
       <p class="mt-3 font-display text-2xl text-soft">
@@ -100,7 +100,7 @@ const skipForNow = () => {
       v-else-if="step === 1"
       class="ef-reveal"
     >
-      <h2 class="font-display text-3xl font-medium text-ink">
+      <h2 class="font-display text-3xl font-bold text-ink">
         A couple of quick things
       </h2>
       <p class="mt-2 text-soft">
@@ -173,7 +173,7 @@ const skipForNow = () => {
       v-else-if="step === 2"
       class="ef-reveal"
     >
-      <h2 class="font-display text-3xl font-medium text-ink">
+      <h2 class="font-display text-3xl font-bold text-ink">
         How far could it fall before you would sell?
       </h2>
       <p class="mt-2 text-soft">
@@ -218,7 +218,7 @@ const skipForNow = () => {
       v-else
       class="ef-reveal"
     >
-      <h2 class="font-display text-3xl font-medium text-ink">
+      <h2 class="font-display text-3xl font-bold text-ink">
         One flat price. The whole product.
       </h2>
       <p class="mt-2 text-soft">
@@ -228,7 +228,7 @@ const skipForNow = () => {
 
       <div class="mt-7 rounded-2xl border border-hairline bg-card p-6">
         <div class="flex items-baseline gap-1">
-          <span class="font-display text-4xl font-medium text-ink">$14.99</span>
+          <span class="font-display text-4xl font-bold text-ink">$14.99</span>
           <span class="text-soft">per month</span>
         </div>
         <ul class="mt-5 space-y-2.5 text-[15px] text-soft">

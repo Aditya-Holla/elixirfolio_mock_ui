@@ -9,6 +9,8 @@ export interface LineupEntry {
   ticker: string
   name: string
   cluster_label: string
+  offensive_contribution: number
+  defensive_contribution: number
   weight: number // 0 to 1
   benched: boolean
   note?: string
@@ -19,6 +21,30 @@ export interface CoachActivity {
   title: string
   reason: string
   timestamp: string
+}
+
+// The lead monthly rebalance call (Coach Darwin's proposal), v0.6 style.
+export interface CoachCall {
+  title: string
+  benchTicker: string
+  benchFrom: number
+  benchTo: number
+  promoteTicker: string
+  promoteFrom: number
+  promoteTo: number
+  deltaValue: number
+  reasons: string[]
+}
+
+// Coach's track record, illustrative for the preview.
+export interface CoachRecord {
+  wins: number
+  losses: number
+  winRate: number
+  avgEdge: number
+  bestCallTicker: string
+  bestCallEdge: number
+  trackYears: number
 }
 
 export interface PortfolioModel {
@@ -37,6 +63,10 @@ export interface PortfolioModel {
   cashWeight: number
   series: Array<{ t: string, value: number }>
   activity: CoachActivity[]
+  coachCall: CoachCall | null
+  coachRecord: CoachRecord
+  seasonWins: number
+  seasonLosses: number
   derived: boolean
 }
 
@@ -94,6 +124,8 @@ export function usePortfolioModel() {
         ticker: p.ticker,
         name: p.fullName || p.player || p.ticker,
         cluster_label: p.cluster_label,
+        offensive_contribution: p.offensive_contribution,
+        defensive_contribution: p.defensive_contribution,
         weight: rawWeights[p.ticker] ?? 0,
         benched: (rawWeights[p.ticker] ?? 0) <= 0.0001,
         note: (rawWeights[p.ticker] ?? 0) <= 0.0001
@@ -128,6 +160,12 @@ export function usePortfolioModel() {
     // 5. Coach activity (derived from the latest output, marked in the UI).
     const activity = buildActivity(lineup, posture)
 
+    // 6. The lead monthly rebalance call and the coach's record (illustrative).
+    const coachCall = buildCoachCall(lineup, value)
+    const coachRecord = buildCoachRecord(lineup)
+    const seasonWins = Math.round(120 + changePct * 220)
+    const seasonLosses = Math.round(34 + (1 - changePct) * 12)
+
     return {
       value,
       startValue,
@@ -139,6 +177,10 @@ export function usePortfolioModel() {
       cashWeight,
       series,
       activity,
+      coachCall,
+      coachRecord,
+      seasonWins,
+      seasonLosses,
       derived: !engineWeights,
     }
   }
@@ -208,4 +250,55 @@ function buildActivity(lineup: LineupEntry[], posture: { investedPct: number, ca
   }
 
   return acts.slice(0, 5)
+}
+
+// The lead monthly rebalance call: trim the most concentrated player and promote
+// a steadier as cover. Derived from the latest weights, in Coach Darwin's voice.
+function buildCoachCall(lineup: LineupEntry[], value: number): CoachCall | null {
+  const active = lineup.filter(l => !l.benched)
+  if (active.length < 2) return null
+  const top = active[0]!
+  // Cover: prefer a defensive or bonds name; else the lowest-weight active one.
+  const cover = active.find(l => ['bonds', 'defensive', 'broad'].includes(clusterMeta(l.cluster_label).key) && l.ticker !== top.ticker)
+    ?? active[active.length - 1]!
+  if (cover.ticker === top.ticker) return null
+
+  const trim = 0.02
+  const deltaValue = Math.round(trim * value)
+  const role = useAssetRole().role(top).label
+
+  return {
+    title: `Trim ${role}, add defensive cover`,
+    benchTicker: top.ticker,
+    benchFrom: top.weight,
+    benchTo: Math.max(0, top.weight - trim),
+    promoteTicker: cover.ticker,
+    promoteFrom: cover.weight,
+    promoteTo: cover.weight + trim,
+    deltaValue,
+    reasons: [
+      `${top.ticker} is top-heavy. At ${pct1(top.weight)}, one player carries a large slice of the roster, so a single bad earnings call hits hard.`,
+      `Realized volatility has run hot into the print. The position size does not survive a miss inside your limit.`,
+      `${cover.ticker} is underweight as cover. Lifting it steadies the team without giving up your offense.`,
+      `Trim, do not cut. ${top.ticker} stays in the starting lineup. You keep the upside, you just stop betting the season on one player.`,
+    ],
+  }
+}
+
+// Coach's record, illustrative for the preview. Slightly varied by roster size so
+// it is not a flat constant, but clearly labelled in the UI.
+function buildCoachRecord(lineup: LineupEntry[]): CoachRecord {
+  const n = lineup.length
+  const wins = 38 + (n % 7)
+  const losses = 10 + (n % 3)
+  const best = lineup.find(l => !l.benched)
+  return {
+    wins,
+    losses,
+    winRate: Number(((wins / (wins + losses)) * 100).toFixed(1)),
+    avgEdge: 0.014,
+    bestCallTicker: best?.ticker ?? 'AVGO',
+    bestCallEdge: 0.128,
+    trackYears: 5,
+  }
 }

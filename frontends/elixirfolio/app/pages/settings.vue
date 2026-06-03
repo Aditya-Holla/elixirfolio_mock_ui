@@ -23,7 +23,7 @@ const band = computed(() => bandLabel(draftLimit.value))
 <template>
   <div class="px-8 py-8">
     <header class="mb-6">
-      <h1 class="font-display text-3xl font-medium text-ink">
+      <h1 class="font-display text-3xl font-bold text-ink">
         Settings
       </h1>
       <p class="mt-1.5 text-soft">
@@ -37,7 +37,7 @@ const band = computed(() => bandLabel(draftLimit.value))
         padded
         class="ef-reveal ef-reveal-1"
       >
-        <h2 class="font-display text-lg font-medium text-ink">
+        <h2 class="font-display text-lg font-bold text-ink">
           Your drawdown limit
         </h2>
         <p class="mt-1 text-sm text-soft">
@@ -81,13 +81,13 @@ const band = computed(() => bandLabel(draftLimit.value))
         padded
         class="ef-reveal ef-reveal-2 scroll-mt-8"
       >
-        <h2 class="font-display text-lg font-medium text-ink">
+        <h2 class="font-display text-lg font-bold text-ink">
           Subscription
         </h2>
         <div class="mt-4 flex items-center justify-between rounded-2xl border border-hairline bg-card-2 p-5">
           <div>
             <div class="flex items-baseline gap-1">
-              <span class="font-display text-2xl font-medium text-ink">$14.99</span>
+              <span class="font-display text-2xl font-bold text-ink">$14.99</span>
               <span class="text-sm text-soft">per month</span>
             </div>
             <p class="mt-1 text-sm text-soft">
@@ -127,7 +127,7 @@ const band = computed(() => bandLabel(draftLimit.value))
         padded
         class="ef-reveal ef-reveal-3"
       >
-        <h2 class="font-display text-lg font-medium text-ink">
+        <h2 class="font-display text-lg font-bold text-ink">
           Linked brokerage
         </h2>
         <p class="mt-1 text-sm text-soft">

@@ -21,7 +21,7 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
   <div class="px-8 py-8">
     <header class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 class="font-display text-3xl font-medium text-ink">
+        <h1 class="font-display text-3xl font-bold text-ink">
           Portfolio
         </h1>
         <p class="mt-1.5 text-soft">
@@ -114,18 +114,23 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
           padded
           class="ef-reveal ef-reveal-1"
         >
-          <p class="text-sm text-faint">
+          <p class="ef-label">
             Portfolio value
           </p>
           <div class="mt-1 flex items-end gap-2">
-            <span class="font-display text-3xl font-medium text-ink">{{ money(model.value) }}</span>
-            <span class="mb-1 rounded-full bg-sage-soft px-2 py-0.5 text-xs font-medium text-sage-deep">
+            <span class="ef-num text-3xl font-bold text-ink">{{ money(model.value) }}</span>
+            <span class="ef-num mb-1 rounded-full bg-sage-soft px-2 py-0.5 text-xs font-medium text-sage-deep">
               +{{ pct1(model.changePct) }}
             </span>
           </div>
-          <p class="mt-1 text-xs text-faint">
-            Since you started, from {{ money(model.startValue) }}.
-          </p>
+          <div class="mt-2 flex items-center justify-between">
+            <p class="text-xs text-faint">
+              From {{ money(model.startValue) }}
+            </p>
+            <p class="ef-label">
+              Season {{ model.seasonWins }}-{{ model.seasonLosses }}
+            </p>
+          </div>
         </EfCard>
 
         <!-- Drawdown budget: the proof of fit -->
@@ -133,11 +138,11 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
           padded
           class="ef-reveal ef-reveal-2"
         >
-          <p class="text-sm text-faint">
+          <p class="ef-label">
             Drawdown budget
           </p>
           <div class="mt-1 flex items-end gap-1.5">
-            <span class="font-display text-3xl font-medium text-ink">-{{ model.currentDrawdown }}%</span>
+            <span class="ef-num text-3xl font-bold text-ink">-{{ model.currentDrawdown }}%</span>
             <span class="mb-1 text-sm text-soft">of your -{{ model.drawdownLimit }}% limit</span>
           </div>
           <div class="relative mt-3 h-2.5 overflow-hidden rounded-full bg-card-2">
@@ -158,10 +163,10 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
           padded
           class="ef-reveal ef-reveal-3"
         >
-          <p class="text-sm text-faint">
+          <p class="ef-label">
             Coach posture
           </p>
-          <div class="mt-1 font-display text-3xl font-medium text-ink">
+          <div class="mt-1 font-display text-3xl font-bold text-ink">
             {{ model.posture.calm ? 'Fully invested' : `${model.posture.investedPct}% invested` }}
           </div>
           <div class="mt-3 flex h-2.5 overflow-hidden rounded-full">
@@ -186,7 +191,7 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
         class="ef-reveal ef-reveal-2 mt-5"
       >
         <div class="mb-2 flex items-center justify-between">
-          <h2 class="font-display text-lg font-medium text-ink">
+          <h2 class="font-display text-lg font-bold text-ink">
             Value over time
           </h2>
           <span
@@ -197,13 +202,13 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
         <PerformanceChart :series="model.series" />
       </EfCard>
 
-      <!-- Lineup + activity -->
+      <!-- Lineup + coach column -->
       <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <EfCard
           padded
           class="ef-reveal ef-reveal-3"
         >
-          <h2 class="font-display text-lg font-medium text-ink">
+          <h2 class="font-display text-lg font-bold text-ink">
             The lineup
           </h2>
           <p class="mt-0.5 text-sm text-soft">
@@ -222,10 +227,11 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
                     class="size-2.5 rounded-full"
                     :style="{ backgroundColor: clusterColor(entry.cluster_label) }"
                   />
-                  <span class="font-medium text-ink">{{ entry.ticker }}</span>
+                  <span class="ef-num font-semibold text-ink">{{ entry.ticker }}</span>
+                  <RoleBadge :player="entry" />
                   <span class="truncate text-xs text-faint">{{ entry.name }}</span>
                 </span>
-                <span class="font-medium text-ink">{{ pct1(entry.weight) }}</span>
+                <span class="ef-num font-semibold text-ink">{{ pct1(entry.weight) }}</span>
               </div>
               <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-card-2">
                 <div
@@ -267,25 +273,69 @@ const recentActivity = computed(() => model.value?.activity.slice(0, 3) ?? [])
           </p>
         </EfCard>
 
-        <EfCard
-          padded
-          class="ef-reveal ef-reveal-4"
-        >
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-lg font-medium text-ink">
-              Coach activity
-            </h2>
-            <NuxtLink
-              to="/coach-activity"
-              class="text-sm text-sage-deep hover:text-sage"
-            >
-              See all
-            </NuxtLink>
-          </div>
-          <div class="mt-4">
-            <CoachActivityList :entries="recentActivity" />
-          </div>
-        </EfCard>
+        <div class="space-y-5">
+          <!-- Coach's lead rebalance call -->
+          <CoachCallCard
+            v-if="model.coachCall"
+            :call="model.coachCall"
+            class="ef-reveal ef-reveal-3"
+          />
+
+          <!-- Coach's record -->
+          <EfCard
+            padded
+            class="ef-reveal ef-reveal-4"
+          >
+            <div class="flex items-center justify-between">
+              <span class="ef-label">Coach's record</span>
+              <span class="ef-label">2026 season</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="ef-num text-3xl font-bold text-gain">{{ model.coachRecord.wins }}</span>
+              <span class="ef-num text-2xl font-bold text-faint">-</span>
+              <span class="ef-num text-3xl font-bold text-loss">{{ model.coachRecord.losses }}</span>
+            </div>
+            <p class="ef-label mt-1">
+              Winning calls, losing calls
+            </p>
+            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-hairline pt-3">
+              <div>
+                <p class="ef-label">
+                  Win rate
+                </p>
+                <p class="ef-num mt-0.5 font-semibold text-sage-deep">
+                  {{ model.coachRecord.winRate }}%
+                </p>
+              </div>
+              <div>
+                <p class="ef-label">
+                  Avg edge
+                </p>
+                <p class="ef-num mt-0.5 font-semibold text-ink">
+                  +{{ pct1(model.coachRecord.avgEdge) }}
+                </p>
+              </div>
+            </div>
+          </EfCard>
+
+          <!-- Recent activity (compact) -->
+          <EfCard padded>
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-bold text-ink">
+                Recent activity
+              </h2>
+              <NuxtLink
+                to="/coach-activity"
+                class="text-sm text-sage-deep hover:text-sage"
+              >
+                See all
+              </NuxtLink>
+            </div>
+            <div class="mt-4">
+              <CoachActivityList :entries="recentActivity" />
+            </div>
+          </EfCard>
+        </div>
       </div>
     </template>
   </div>

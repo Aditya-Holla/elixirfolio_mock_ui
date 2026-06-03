@@ -24,7 +24,7 @@ const onCoach = async () => {
     tone="forest"
     padded
   >
-    <h3 class="font-display text-lg font-medium text-white">
+    <h3 class="font-display text-lg font-bold text-white">
       Hand it to Darwin
     </h3>
     <p class="mt-1.5 text-sm leading-relaxed text-white/70">

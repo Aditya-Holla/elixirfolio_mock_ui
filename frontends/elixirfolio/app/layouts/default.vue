@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// The authenticated app shell: a left sidebar plus the scrolling main column.
+// The authenticated app shell: a top cadence nav over a centered content column.
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-paper text-ink">
-    <EfSidebar class="sticky top-0 h-screen" />
-    <main class="min-w-0 flex-1 overflow-x-hidden">
+  <div class="min-h-screen bg-paper text-ink">
+    <EfTopNav />
+    <main class="mx-auto max-w-7xl">
       <slot />
     </main>
   </div>
