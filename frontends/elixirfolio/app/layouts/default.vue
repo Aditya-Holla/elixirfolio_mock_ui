@@ -4,7 +4,7 @@
 
 <template>
   <div class="flex min-h-screen bg-paper text-ink">
-    <ShellAppSidebar class="sticky top-0 h-screen" />
+    <EfSidebar class="sticky top-0 h-screen" />
     <main class="min-w-0 flex-1 overflow-x-hidden">
       <slot />
     </main>

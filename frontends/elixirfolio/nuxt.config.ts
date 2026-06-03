@@ -12,10 +12,6 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
   ],
   ssr: false,
-  // Own Tailwind entry. base's stylesheet only @sources base/app, so this app
-  // needs its own entry to generate utilities for elixirfolio/app and to carry
-  // the ElixirFolio theme tokens.
-  css: ['~/assets/styles/main.css'],
   components: {
     dirs: [
       {
@@ -43,6 +39,10 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // Own Tailwind entry. base's stylesheet only @sources base/app, so this app
+  // needs its own entry to generate utilities for elixirfolio/app and to carry
+  // the ElixirFolio theme tokens.
+  css: ['~/assets/styles/main.css'],
   runtimeConfig: {
     public: {
       GOOGLE_CLIENT_ID: '',
