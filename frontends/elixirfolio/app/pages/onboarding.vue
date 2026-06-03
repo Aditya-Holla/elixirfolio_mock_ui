@@ -46,13 +46,13 @@ const chosenProfile = computed(() => RISK_PROFILES.find(p => p.key === level.val
 const subscribeAndEnter = () => {
   subscription.subscribe()
   riskProfile.completeOnboarding()
-  navigateTo('/draft')
+  navigateTo('/inspo')
 }
 
 const skipForNow = () => {
   // The user can explore without subscribing; coaching stays gated.
   riskProfile.completeOnboarding()
-  navigateTo('/draft')
+  navigateTo('/inspo')
 }
 </script>
 

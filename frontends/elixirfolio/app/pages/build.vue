@@ -20,10 +20,10 @@ const roster = useRosterStore()
       </div>
       <UButton
         v-if="!roster.hasPlayers"
-        to="/draft"
+        to="/inspo"
         color="primary"
       >
-        Draft players first
+        Scout players first
       </UButton>
     </header>
 
@@ -43,12 +43,12 @@ const roster = useRosterStore()
           back here to pick who makes the team.
         </p>
         <UButton
-          to="/draft"
+          to="/inspo"
           color="primary"
           size="lg"
           class="mt-5"
         >
-          Go to the Draft
+          Go to the Inspo Board
         </UButton>
       </div>
     </EfCard>

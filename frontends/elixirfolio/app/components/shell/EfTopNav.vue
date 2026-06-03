@@ -7,12 +7,12 @@ const route = useRoute()
 const { user } = useAuth()
 
 const nav = [
-  { label: 'Draft', to: '/draft' },
+  { label: 'Roster', to: '/portfolio' },
+  { label: 'Inspo', to: '/inspo' },
   { label: 'Build your team', to: '/build' },
   { label: 'Risk profile', to: '/risk' },
-  { label: 'Your team', to: '/portfolio' },
+  { label: 'Rebalance', to: '/coach-activity' },
   { label: 'Annual review', to: '/annual-review' },
-  { label: 'Hall of Fame', to: '/hall-of-fame' },
 ]
 
 const isActive = (to: string) => route.path === to || route.path.startsWith(to + '/')
@@ -27,7 +27,7 @@ const initial = computed(() => (user.value?.name || user.value?.email || 'Y').sl
 <template>
   <header class="sticky top-0 z-30 border-b border-hairline bg-card/90 backdrop-blur">
     <div class="mx-auto flex h-16 w-full max-w-[1760px] items-center gap-8 px-8">
-      <NuxtLink to="/build">
+      <NuxtLink to="/portfolio">
         <EfLogo />
       </NuxtLink>
 
